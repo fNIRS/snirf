@@ -530,7 +530,7 @@ for list of possible values.
 * **Type**:  integer
 * **Location**: `/nirs(i)/data(j)/measurementList(k)/dataTypeIndex`
 
-Data-type specific parameter index. The data type index specifies additional data type specific parameters that are further elaborated by other fields in the probe structure, as detailed below. Note that where multiple parameters are required, the same index must be used into each (examples include data types such as Time Domain and Diffuse Correlation Spectroscopy). One use of this parameter is as a stimulus condition index when `measurementList(k).dataType = 99999` (i.e, `processed` and `measurementList(k).dataTypeLabel = 'HRF ...'` .
+Data-type specific parameter index. Some data types need to be further specified by indexing other fields. Data types such as Time Domain, Diffuse Correlation Spectroscopy and Speckle Contrast Optical Spectroscopy need to specify time delays, correlation times and exposure times, respectively, in the probe structure. Estimated HRFs (i.e. `measurementList(k).dataType = 99999` and `measurementList(k).dataTypeLabel = 'HRF ...'`) need to specify the corresponding stimulus condition by indexing `/nirs(i)/stim(j)`. Where a data type uses multiple parameters (e.g. Time Domain and Diffuse Correlation Spectroscopy), the same index must be used into each.
 
 #### /nirs(i)/data(j)/measurementList(k)/sourcePower 
 * **Presence**: optional
@@ -550,14 +550,14 @@ For example, if `measurementList5` is a structure with `sourceIndex=2`,
 `detectorIndex=3`, `wavelengthIndex=1`, `dataType=1`, `dataTypeIndex=1` would 
 imply that the data in the 5th column of the `dataTimeSeries` variable was 
 measured with source #2 and detector #3 at wavelength #1.  Wavelengths (in 
-nanometers) are described in the `probe.wavelengths` variable  (described 
+nanometers) are described in the `probe.wavelengths` variable (described 
 later). The data type in this case is 1, implying that it was a continuous wave 
 measurement.  The complete list of currently supported data types is found in 
 the Appendix. The data type index specifies additional data type specific 
 parameters that are further elaborated by other fields in the `probe` 
-structure, as detailed below. Note that the Time Domain and Diffuse Correlation 
-Spectroscopy data types have two additional parameters and so the data type 
-index must be a vector with 2 elements that index the additional parameters.
+structure. Where a data type uses multiple parameters 
+(e.g. Time Domain and Diffuse Correlation Spectroscopy), the same index must be 
+used into each.
 
 `sourcePower` provides the option for information about the source power for 
 that channel to be saved along with the data. The units are not defined, unless 
@@ -566,7 +566,7 @@ for instance, `sourcePowerUnit`. `detectorGain` provides the option for
 information about the detector gain for that channel to be saved along with the 
 data.
 
-Note:  The source indices generally refer to the optode naming (probe 
+Note: The source indices generally refer to the optode naming (probe 
 positions) and not necessarily the physical laser numbers on the instrument. 
 The same is true for the detector indices.  Each source optode would generally, 
 but not necessarily, have 2 or more wavelengths (hence lasers) plugged into it 
@@ -651,7 +651,7 @@ Data-type label. A 1-D array with length equal to the size of the second dimensi
 * **Type**:  integer 1-D array
 * **Location**: `/nirs(i)/data(j)/measurementLists/dataTypeIndex`
 
-Data-type specific parameter indices. A 1-D array with length equal to the size of the second dimension of `/nirs(i)/data(j)/dataTimeSeries`. Note that the Time Domain, Diffuse Correlation Spectroscopy and Speckle Contrast Optical Spectroscopy data types have two additional parameters and so `dataTypeIndex` must be a 2-D array with 2 columns that index the additional parameters.
+Data-type specific parameter indices. A 1-D array with length equal to the size of the second dimension of `/nirs(i)/data(j)/dataTimeSeries`. Where a data type uses multiple parameters (e.g. Time Domain and Diffuse Correlation Spectroscopy), the same index must be used into each.
 
 #### /nirs(i)/data(j)/measurementLists/sourcePower 
 * **Presence**: optional
@@ -861,7 +861,7 @@ of this field is paired with the indexing of `probe.correlationTimeDelayWidths`.
 #### /nirs(i)/probe/correlationTimeDelayWidths 
 * **Presence**: optional 
 * **Type**:  numeric 1-D array
-* **Location**: `/nirs(i)/probe/correlationTimeDelayWidth`
+* **Location**: `/nirs(i)/probe/correlationTimeDelayWidths`
 
 This field describes the time delay widths (in `TimeUnit` units) used for diffuse correlation 
 spectroscopy measurements. This field is only required for gated time domain 
@@ -873,7 +873,7 @@ of this field is paired with the indexing of `probe.correlationTimeDelays`.
 
 * **Presence**: optional 
 * **Type**:  numeric 1-D array
-* **Location**: `/nirs(i)/probe/exposureTime`
+* **Location**: `/nirs(i)/probe/exposureTimes`
 
 This field describes the exposure time (in `TimeUnit` units) used for speckle contrast optical 
 spectroscopy measurements. This field is indexed by `measurementList(k).dataTypeIndex`. 
