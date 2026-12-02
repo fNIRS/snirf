@@ -99,6 +99,7 @@ timecourse
 BFi
 Deoxygenated
 HRF
+HRFs
 BFi
 nirs
 nd

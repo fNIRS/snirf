@@ -530,7 +530,7 @@ for list of possible values.
 * **Type**:  integer
 * **Location**: `/nirs(i)/data(j)/measurementList(k)/dataTypeIndex`
 
-Data-type specific parameter index. Some data types need to be further specified by indexing other fields. Data types such as Time Domain, Diffuse Correlation Spectroscopy and Speckle Contrast Optical Spectroscopy need to specify time delays, correlation times and exposure times, respectively, in the probe structure. Estimated hemodynamic response functions (i.e. `measurementList(k).dataType = 99999` and `measurementList(k).dataTypeLabel = 'HRF ...'`) need to specify the corresponding stimulus condition by indexing `/nirs(i)/stim(j)`. Where a data type uses multiple parameters (e.g. Time Domain and Diffuse Correlation Spectroscopy), the same index must be used into each.
+Data-type specific parameter index. Some data types need to be further specified by indexing other fields. Data types such as Time Domain, Diffuse Correlation Spectroscopy and Speckle Contrast Optical Spectroscopy need to specify time delays, correlation times and exposure times, respectively, in the probe structure. Estimated HRFs (i.e. `measurementList(k).dataType = 99999` and `measurementList(k).dataTypeLabel = 'HRF ...'`) need to specify the corresponding stimulus condition by indexing `/nirs(i)/stim(j)`. Where a data type uses multiple parameters (e.g. Time Domain and Diffuse Correlation Spectroscopy), the same index must be used into each.
 
 #### /nirs(i)/data(j)/measurementList(k)/sourcePower 
 * **Presence**: optional
