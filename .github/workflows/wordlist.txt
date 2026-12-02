@@ -99,6 +99,7 @@ timecourse
 BFi
 Deoxygenated
 HRF
+HRFs
 BFi
 nirs
 nd
@@ -290,3 +291,5 @@ Kura
 Middell
 Sreekanth
 obelab
+SCOS
+exposureTimes
