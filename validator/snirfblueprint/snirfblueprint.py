@@ -157,7 +157,7 @@ def check_string_2d(v: np.ndarray) -> np.ndarray:
     return v
 
 
-NonNegativeInt = Annotated[np.integer, AfterValidator(check_nnint)]
+NonNegativeInt = Annotated[int | np.integer, AfterValidator(check_nnint)]
 NonNegativeInt1D = Annotated[np.ndarray, AfterValidator(check_nnint_1d)]
 Float1D = Annotated[np.ndarray, AfterValidator(check_float_1d)]
 Float2D = Annotated[np.ndarray, AfterValidator(check_float_2d)]
@@ -184,10 +184,16 @@ def load_snirf_group(group, group_name):
     result = dict(sorted(result.items()))
 
     # Group indexed groups with valid prefixes
-    if "stim" not in group_name:  # avoid grouping stim.data
+    if not re.fullmatch(r"stim\d*", group_name):  # avoid grouping stim.data
         for valid_indexed_prefix in RECOGNIZED_INDEXED_PREFIXES:
             pattern = rf"^{re.escape(valid_indexed_prefix)}(\d+)?$"
-            indexed_keys = [k for k in result.keys() if re.match(pattern, k)]
+            indexed_keys = sorted(
+                (
+                    k for k in result
+                    if re.fullmatch(pattern, k) and isinstance(result[k], dict)
+                ),
+                key=lambda k: int(re.fullmatch(pattern, k).group(1) or 1),
+            )
             if indexed_keys:
                 indexed_items = [result[key] for key in indexed_keys]
                 # Remove items with indexed names
@@ -436,9 +442,9 @@ class Data(BaseModelWarnExtra):
     def match_datatimeseries_measurementlists(self) -> "Data":
         if self.measurementLists is not None:
             ml_shapes = [
-                item.shape[0]
-                for item
-                in self.measurementLists.model_dump(exclude_unset=True).values()
+                getattr(self.measurementLists, name).shape[0]
+                for name in MeasurementLists.model_fields
+                if getattr(self.measurementLists, name) is not None
             ]
             if not all(s == self.dataTimeSeries.shape[1] for s in ml_shapes):
                 raise PydanticCustomError(
@@ -729,11 +735,11 @@ def read_snirf(file_path, verbose=False):
 
     else:
         report = ValidationInfoReport()
-        with h5py.File(file_path, "r") as f:
-            data = load_snirf_group(f, os.path.basename(file_path))
         try:
+            with h5py.File(file_path, "r") as f:
+                data = load_snirf_group(f, os.path.basename(file_path))
             snirf = SNIRFModel.model_validate(data, context={"report": report})
-        except ValidationError as e:
+        except (OSError, ValidationError) as e:
             print(f"{RED}{e}{RESET}")
         finally:
             if verbose is True:
@@ -755,7 +761,8 @@ def main():
     parser = argparse.ArgumentParser(description='Validate a SNIRF file.')
     parser.add_argument('filename', type=str, help='Path to the SNIRF file')
     args = parser.parse_args()
-    read_snirf(args.filename, verbose=True)
+    if read_snirf(args.filename, verbose=True) is None:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
