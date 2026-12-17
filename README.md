@@ -52,13 +52,19 @@ The governance of the project is described in the [government.md](GOVERNMENT.md)
 
 The current steering committee is:
 
-| Name                                             | Institution               |
-|--------------------------------------------------|---------------------------|
+| Name             |          Institution             |
+|------------------|----------------------------------|
+| Jörn Horschig    | Artinis Medical Systems B.V.     |
+| Eike Middell     | IBS Lab, TU Berlin, BIFOLD       |
+| Johann Benerradi | University of Cambridge          |
+
+Previous members of the steering committee:
+
+| Name           |          Institution             |
+|----------------|----------------------------------|
 | [David Boas](https://github.com/dboas)           | Boston University         |
 | [Robert Luke](https://github.com/rob-luke)       | AE Studio                 |
 | [Samuel Powell](https://github.com/samuelpowell) | Gowerlabs                 |
-| [Jörn Horschig](https://github.com/Horschig)  | Artinis Medical Systems B.V. |
-
 
 The current maintainers are:
 
