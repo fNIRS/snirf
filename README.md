@@ -52,11 +52,11 @@ The governance of the project is described in the [government.md](GOVERNMENT.md)
 
 The current steering committee is:
 
-| Name             |          Institution             |
-|------------------|----------------------------------|
-| Jörn Horschig    | Artinis Medical Systems B.V.     |
-| Eike Middell     | IBS Lab, TU Berlin, BIFOLD       |
-| Johann Benerradi | University of Cambridge          |
+| Name                                             | Institution               |
+|--------------------------------------------------|---------------------------|
+| [Jörn Horschig](https://github.com/Horschig)     | Artinis Medical Systems B.V. |
+| [Eike Middell](https://github.com/emiddell)      | IBS Lab, TU Berlin, BIFOLD |
+| [Johann Benerradi](https://github.com/HanBnrd)   | University of Cambridge    |
 
 Previous members of the steering committee:
 
@@ -68,13 +68,11 @@ Previous members of the steering committee:
 
 The current maintainers are:
 
-| Name                                                 | Institution                |
-|------------------------------------------------------|----------------------------|
-| [Sreekanth Kura](https://github.com/sreekanthkura7)  | Boston University          |
-| [Eike Middell](https://github.com/emiddell)          | IBS Lab, TU Berlin, BIFOLD |
-| [Johann Benerradi](https://github.com/HanBnrd)       | University of Cambridge    |
-| [Damian Sofrevski](https://github.com/DamianNeurode) | Neurode                    |
-| [Edouard Delaire](https://github.com/Edouard2laire)  | Concordia University       |
+| Name                                                 | Institution          |
+|------------------------------------------------------|----------------------|
+| [Sreekanth Kura](https://github.com/sreekanthkura7)  | Boston University    |
+| [Damian Sofrevski](https://github.com/DamianNeurode) | Neurode              |
+| [Edouard Delaire](https://github.com/Edouard2laire)  | Concordia University |
 
 We are in the process of developing the maintainers team,
 please contact us if you would like to contribute.
