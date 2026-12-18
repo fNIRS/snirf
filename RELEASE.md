@@ -27,18 +27,14 @@ This procedure should be completed by a steering committee member in accordance 
 9. Increase the version number listed on the Society for fNIRS website: https://fnirs.org/resources/software/snirf/
 
 
-## Supplementary Information
+## Version Numbers
 
-### Version Numbers
+SNIRF uses the [Semantic Versioning](https://semver.org) scheme: `MAJOR.MINOR.PATCH`.
+For SNIRF releases, each component is incremented as follows:
 
-SNIRF uses the [Semantic Versioning](https://semver.org) scheme.
-Some relevant information about this scheme for SNIRF releases is:
+- **MAJOR** (first number): **breaking changes**, i.e., specification changes that invalidate existing SNIRF files or alter the meaning of existing fields (e.g., `1.1.0` → `2.0.0`).
+- **MINOR** (second number): **specification changes** that are backward compatible, i.e., additions to or clarifications of the specification that do not invalidate existing files (e.g., `1.1.0` → `1.2.0`).
+- **PATCH** (third number): **small fixes** that do not change the specification itself, such as typos, formatting, or editorial corrections (e.g., `1.1.0` → `1.1.1`).
 
-> Given a version number MAJOR.MINOR.PATCH, increment the:
-> - MAJOR version when you make incompatible API changes
-> - MINOR version when you add functionality in a backward compatible manner
-> - PATCH version when you make backward compatible bug fixes
-
-> Is “v1.2.3” a semantic version?
-> 
+> **Is “v1.2.3” a semantic version?**  
 > No, “v1.2.3” is not a semantic version. However, prefixing a semantic version with a “v” is a common way (in English) to indicate it is a version number. Abbreviating “version” as “v” is often seen with version control. Example: git tag v1.2.3 -m "Release version 1.2.3", in which case “v1.2.3” is a tag name and the semantic version is “1.2.3”.
