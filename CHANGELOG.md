@@ -5,7 +5,6 @@ SNIRF uses the [Semantic Versioning](https://semver.org) scheme.
 ### In development
 * Add `nirs(i)/data(j)/measurementLists` as an alternative to the indexed-Group measurementList `nirs(i)/data(j)/measurementList(k)`.
 * Add `nirs(i)/data(j)/name` as an optional, free-form string field to label time series (#177)
-* Remove external matlab library and data samples from the repository
 
 ### `v1.1`
 
