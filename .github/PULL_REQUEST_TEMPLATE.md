@@ -1,5 +1,5 @@
 **Describe the changes**
-Describe what is beening changed in this pull request.
+Describe what is being changed in this pull request.
 
 **Reference issue**
 Reference the issue the pull request is addressing (all pull requests should have
