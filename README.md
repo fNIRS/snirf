@@ -87,29 +87,13 @@ or use the below command
    git clone https://github.com/fNIRS/snirf.git
 ```
 
-You may optionally download the sample data, or a parser that you need. To do so, you need
-to first `cd` the folder where the snirf repository was cloned, and then run the below commands
-```
-   cd snirf                                # cd the folder where the repo was cloned
-   git submodule update samples            # checkout the sample data files (needs >240MB)
-   git submodule update lib/matlab/easyh5  # checkout a specific matlab parsers, or
-   git submodule update --init --remote    # checkout all components
-```
-
-To download the entire package at once, including the latest specification document, 
-sample files and all currently supported parsers, you should use the below command
-```
-   git clone --recursive https://github.com/fNIRS/snirf.git
-```
-
-
 ### Sample files and parsers
 
-The latest versions of the individual submodules, including sample data and parsers, can also 
-be downloaded by clicking on the the below links. After download, please follow the README
-file in each package for instructions on how to use.
+Sample data and parser packages related to SNIRF can be downloaded by clicking on the
+below links. After download, please follow the README file in each package for
+instructions on how to use.
 
-| Submodule      |                               URL                         |
+| Package        |                               URL                         |
 |----------------|-----------------------------------------------------------|
 | BIDS sample data | https://github.com/rob-luke/BIDS-NIRS-Tapping/archive/master.zip |
 | Artinis sample data | https://github.com/Artinis-Medical-Systems-B-V/snirf_data_example |
