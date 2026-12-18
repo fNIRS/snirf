@@ -21,7 +21,11 @@ jobs:
       - id: changed-files
         uses: tj-actions/changed-files@v47
         with:
-          files: snirf_specification.md,CHANGELOG.md
+          files_yaml: |
+            spec:
+              - snirf_specification.md
+            changelog:
+              - CHANGELOG.md
 
       - name: Check for bypass label
         id: bypass
@@ -34,8 +38,8 @@ jobs:
 
       - name: Require CHANGELOG update when specs change
         if: |
-          steps.changed-files.outputs.snirf_specification_md == 'true' &&
-          steps.changed-files.outputs.CHANGELOG_md != 'true' &&
+          steps.changed-files.outputs.spec_any_changed == 'true' &&
+          steps.changed-files.outputs.changelog_any_changed != 'true' &&
           steps.bypass.outputs.skip != 'true'
         run: |
           echo "::error::The specification was changed: please update CHANGELOG.md or add the 'skip changelog' label to this pull request."
