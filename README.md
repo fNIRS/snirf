@@ -6,6 +6,8 @@ SNIRF is designed by the community in an effort to facilitate sharing and analys
 View the most recent release version of the format: [here](https://github.com/fNIRS/snirf/blob/v1.1/snirf_specification.md).  
 View the development version of the format: [here](snirf_specification.md).   
 
+To be notified of new releases, we recommend clicking the **Star** and **Watch** buttons on the [main repository page](https://github.com/fNIRS/snirf), as well as [subscribing to the SfNIRS newsletter](https://web.emsnd.net/781927fe-fbc9-11ef-8d48-5d283f171792/subscribe).
+
 
 ## Validating SNIRF files
 
