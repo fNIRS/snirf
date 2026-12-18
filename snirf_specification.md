@@ -869,13 +869,13 @@ of this field is paired with the indexing of `probe.correlationTimeDelays`.
 
 #### /nirs(i)/probe/sourceLabels 
 * **Presence**: optional 
-* **Type**:  string 2-D array
+* **Type**:  string 1-D array or string 2-D array
 * **Location**: `/nirs(i)/probe/sourceLabels(j)`
 
 This is a string array providing user friendly or instrument specific labels 
 for each source. Each element of the array must be a unique string among both 
 `probe.sourceLabels` and `probe.detectorLabels`.This can be of size `<number 
-of sources>x 1` or `<number of sources> x <number of 
+of sources> x 1` or `<number of sources> x <number of 
 wavelengths>`. This is indexed by `measurementList(k).sourceIndex` and 
 `measurementList(k).wavelengthIndex`.
 
