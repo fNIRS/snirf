@@ -4,7 +4,7 @@ Shared Near Infrared Spectroscopy Format (SNIRF) Specification
 * **Document Version**: 1.2.0-development
 * **License**: This document is in the public domain.
 
-## Table of Content
+## Table of Contents
 
 - [Introduction](#introduction)
 - [Data format](#data-format)
@@ -65,8 +65,8 @@ Shared Near Infrared Spectroscopy Format (SNIRF) Specification
        * [probe.landmarkPos2D](#nirsiprobelandmarkpos2d)
        * [probe.landmarkPos3D](#nirsiprobelandmarkpos3d)
        * [probe.landmarkLabels](#nirsiprobelandmarklabelsj)
-       * [probe.CoordinateSystem](#nirsiprobecoordinatesystem)
-       * [probe.CoordinateSystemDescription](#nirsiprobecoordinatesystemdescription)
+       * [probe.coordinateSystem](#nirsiprobecoordinatesystem)
+       * [probe.coordinateSystemDescription](#nirsiprobecoordinatesystemdescription)
        * [aux](#nirsiauxj)
        * [aux.name](#nirsiauxjname)
        * [aux.dataTimeSeries](#nirsiauxjdatatimeseries)
@@ -89,8 +89,7 @@ platform. To contribute or provide feedback visit [https://github.com/fNIRS/snir
 ## Data format 
 
 The HDF5 specifications are defined by the HDF5 group and found at 
-https://www.hdfgroup.org. It is expected that HDF5 future versions will remain 
-backwards compatibility in the foreseeable future.
+https://www.hdfgroup.org. It is expected that HDF5 future versions will remain backwards compatible in the foreseeable future.
 
 The HDF5 format defines "groups" (`H5G` class) and "datasets" (`H5D` class) 
 that are the two primary data organization and storage classes used in the 
@@ -112,7 +111,7 @@ including
   
   > Strings MUST be stored in null-terminated 'variable-length' format to be considered valid. Fixed-length strings and variable-length strings are loaded differently by HDF5 interface implementations.* 
 - `integer`: the native integer types `H5T_NATIVE_INT` `H5T` datatype (alias of 
-  `H5T_STD_I32BE` or `H5T_STD_I32LE`). Use of 64-bit `long` string types such as `H5T_STD_I64LE` is *not recommended*, although most HDF5 interface implementations will not have issues converting between the two implicitly.
+  `H5T_STD_I32BE` or `H5T_STD_I32LE`). Use of 64-bit `long` integer types such as `H5T_STD_I64LE` is *not recommended*, although most HDF5 interface implementations will not have issues converting between the two implicitly.
 - `numeric`: one of the native double or floating-point types; 
   `H5T_NATIVE_DOUBLE` or `H5T_NATIVE_FLOAT` in `H5T` (alias of 
   `H5T_IEEE_F64BE`,`H5T_IEEE_F64LE`, i.e. "double", or `H5T_IEEE_F32BE`, 
@@ -250,9 +249,8 @@ In the above schema table, the used notations are explained below:
 * **Type**:  string
 * **Location**: `/formatVersion`
 
-This is a string that specifies the version of the file format.  This document 
-describes format version “1.0”
-	
+This is a string that specifies the version of the file format. The value MUST have the form MAJOR.MINOR.PATCH (for example 1.2.0).  
+
 #### /nirs(i) 
 * **Presence**: required
 * **Type**:  indexed group
@@ -279,7 +277,7 @@ the record, i.e. the key, as the dataset's name, and the value of the record as 
 actual data stored in the dataset. Each metadata record can potentially have different 
 data types. Sub-groups should not be used to organize metadata records: a member of the `metaDataTags` Group must be a Dataset.
 
-The below five metadata records are minimally required in a SNIRF file
+The six metadata records below are minimally required in a SNIRF file.
 
 #### /nirs(i)/metaDataTags/SubjectID
 * **Presence**: required  as part of `metaDataTags`
@@ -336,7 +334,7 @@ is the same as "μs", i.e. microsecond.
 * **Location**: `/nirs(i)/metaDataTags/FrequencyUnit`
 
 This record stores the **case-sensitive** SI frequency unit used in 
-this measurement. Sample frequency units "Hz", "MHz" and "GHz". Please
+this measurement. Sample frequency units include "Hz", "MHz" and "GHz". Please
 note that "mHz" is milli-Hz while "MHz" denotes "mega-Hz" according to
 SI unit system.
 
@@ -409,7 +407,7 @@ of `<number of time points> x <number of channels>`. Columns in
 `dataTimeSeries` are mapped to the measurement list (`measurementList` variable 
 described below).
 
-`dataTimeSeries` can be compressed using the HDF5 filter (using the built-in 
+`dataTimeSeries` can be compressed using the HDF5 filter using the built-in 
 [`deflate`](https://portal.hdfgroup.org/display/HDF5/H5P_SET_DEFLATE)
 filter or [3rd party filters such as `305-LZO` or `307-bzip2`](https://portal.hdfgroup.org/display/support/Registered+Filter+Plugins)
 
@@ -675,7 +673,7 @@ has the following required fields.
 
 
 #### /nirs(i)/stim(j)/name 
-* **Presence**: required  as part of `stim(i)` 
+* **Presence**: required  as part of `stim(j)` 
 * **Type**:  string
 * **Location**: `/nirs(i)/stim(j)/name`
 
@@ -683,7 +681,7 @@ This is a string describing the j<sup>th</sup> stimulus condition.
 
 
 #### /nirs(i)/stim(j)/data 
-* **Presence**: required  as part of `stim(i)` 
+* **Presence**: required  as part of `stim(j)` 
 * **Type**:  numeric 2-D array
 * **Location**: `/nirs(i)/stim(j)/data`
 * **Allowed attribute**: `names`
@@ -691,8 +689,8 @@ This is a string describing the j<sup>th</sup> stimulus condition.
 This is a numeric 2-D array with at least 3 columns, specifying the stimulus 
 time course for the j<sup>th</sup> condition. Each row corresponds to a 
 specific stimulus trial. The first three columns indicate `[starttime duration value]`.  
-The starttime, in seconds, is the time relative to the time origin when the 
-stimulus takes on a value; the duration is the time in seconds that the stimulus 
+The starttime is the time, in TimeUnit (typically seconds), is the time relative to the time origin when the 
+stimulus takes on a value; the duration is the time in TimeUnit that the stimulus 
 value continues, and value is the stimulus amplitude.  The number of rows is 
 not constrained. (see examples in the appendix).
 
@@ -839,10 +837,10 @@ for moment time domain measurements. This field is only required for moment time
 Note that the numeric value in this array is the exponent in the integral used for calculating the moments. For detailed/specific definitions of moments, see [Wabnitz et al, 2020](https://doi.org/10.1364/BOE.396585); for general definitions of moments see [here](https://en.wikipedia.org/wiki/Moment_(mathematics) ).
 
 In brief, given a TPSF or DTOF N(t) (photon counts vs. photon arrival time at the detector): \
-momentOrder = 0: total counts: `N_total = \intergral N(t)dt` \
+momentOrder = 0: total counts: `N_total = \integral N(t)dt` \
 momentOrder = 1: mean time of flight: `m = <t> = (1/N_total) \integral t N(t) dt` \
 momentOrder = 2: variance/second central moment: `V = (1/N_total) \integral (t - <t>)^2 N(t) dt` \
-Please note that all moments (for orders >=1) are expected to be normalized by the total counts (i.e. n=0); Additionally all moments (for orders >= 2) are expected to be centralized.
+Please note that all moments (for orders >=1) are expected to be normalized by the total counts (i.e. momentOrder = 0); Additionally all moments (for orders >= 2) are expected to be centralized.
 
 
 #### /nirs(i)/probe/correlationTimeDelays 
@@ -859,7 +857,7 @@ of this field is paired with the indexing of `probe.correlationTimeDelayWidths`.
 #### /nirs(i)/probe/correlationTimeDelayWidths 
 * **Presence**: optional 
 * **Type**:  numeric 1-D array
-* **Location**: `/nirs(i)/probe/correlationTimeDelayWidth`
+* **Location**: `/nirs(i)/probe/correlationTimeDelayWidths`
 
 This field describes the time delay widths (in `TimeUnit` units) used for diffuse correlation 
 spectroscopy measurements. This field is only required for gated time domain 
@@ -966,7 +964,7 @@ This field is required if the `coordinateSystem` field is set to "Other".
 * **Location**: `/nirs(i)/aux(j)`
 
 This optional array specifies any recorded auxiliary data. Each element of 
-`aux` has the following required fields:
+`aux` has the following fields:
 
 #### /nirs(i)/aux(j)/name 
 * **Presence**: optional; required if `aux` is used
