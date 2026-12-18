@@ -24,7 +24,7 @@ _"SNIRF Contributors"_ are individuals who have contributed changes, revisions, 
 
 **Section 1.** Steering Committee Definition. The SNIRF Steering Committee is ultimately responsible for guiding the development of SNIRF in accordance with its mission. The committee must unanimously approve the releases of official and final changes to the specification, as well as changes to the SNIRF government or mission statement.
 
-**Section 2.** Election. Steering committee members must be nominated or self-nominated in advance of the end of a sitting member's term. The departing member is responsible for the organization of the election, and cannot be elected to remain in the same seat. All SNIRF Contributors, Maintainers, and Steering Committee members are eligible to vote in the election.
+**Section 2.** Election. Steering Committee members must be nominated or self-nominated in advance of the end of a sitting member's term. The departing member is responsible for the organization of the election, and cannot be elected to remain in the same seat. All SNIRF Contributors, Maintainers, and Steering Committee members are eligible to vote in the election.
 
 **Section 3.** Terms. The Steering Committee is composed of 3 or 5 members of the fNIRS community who are elected to serve 3 year terms. The number of members should remain odd.
 
@@ -39,7 +39,7 @@ The meeting decisions shall be publicly documented.
 
 **Section 6.** GitHub Repository Role. Steering Committee members must have the role of `Admin` on the GitHub repository.  
 
-**Section 7.** Specification Releases. The Steering Committee must unanimously approve official releases and publish them via GitHub. Releases must be thoroughly documented and properly formatted as described in RELEASE.md. The Committee is subsequently responsible for alerting the community to the release.
+**Section 7.** Specification Releases. The Steering Committee must unanimously approve official releases and publish them via GitHub. Releases must be thoroughly documented and properly formatted as described in RELEASE.md. The committee is subsequently responsible for alerting the community to the release.
 
 **Section 8.** Maintainer Election. At any time, any member of the Steering Committee may approve the addition of a Maintainer. The Steering Committee member must give the Maintainer the role of `Maintain`.
 
@@ -55,6 +55,6 @@ The meeting decisions shall be publicly documented.
 
 ### Article III. Additional Bylaws
 
-**Section 1.** Pull Requests. Maintainers are ultimately responsible for the merging of pull requests into the working branches of the SNIRF specification, but both Steering Committee Members and Maintainers have the authority to do so. Pull requests must receive reviews from 2 Committee members or Maintainers prior to merging, and should remain open for at least 2 weeks. Changes may be merged immediately only in the case of minor corrections and administrative changes.
+**Section 1.** Pull Requests. Maintainers are ultimately responsible for the merging of pull requests into the working branches of the SNIRF specification, but both Steering Committee Members and Maintainers have the authority to do so. Small pull requests, such as minor corrections and administrative changes, may be reviewed by 2 Maintainers and merged immediately. Other pull requests must receive reviews from at least one Steering Committee member and one other reviewer (Maintainer or Steering Committee member) prior to merging, and must remain open for at least 2 weeks in order to give people from the open community the opportunity to comment, should they wish to.
 
 **Section 2.** Scheduling of Meetings. Meetings may be organized by anyone. No more than 7 months should elapse between meetings such that they remain biannual.
