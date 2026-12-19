@@ -27,7 +27,7 @@ The following software packages support reading and/or writing SNIRF files.
 | Homer3         | MATLAB | https://github.com/BUNPC/Homer3              |
 | NIRS-Toolbox   | MATLAB | https://github.com/huppertt/nirs-toolbox     |
 | FieldTrip      | MATLAB | https://www.fieldtriptoolbox.org             |
-| NIRStorm       | MATLAB | https://github.com/Nirstorm/nirstorm         |
+| NIRSTORM       | MATLAB | https://github.com/Nirstorm/nirstorm         |
 | MNE-Python     | Python | https://mne.tools                            |
 | pysnirf2       | Python | https://pypi.org/project/pysnirf2/           |
 | ICNNA          | MATLAB | https://github.com/forihuelaespina/ICNNA     |
@@ -52,21 +52,25 @@ The governance of the project is described in the [government.md](GOVERNMENT.md)
 
 The current steering committee is:
 
+| Name             |          Institution             |
+|------------------|----------------------------------|
+| Jörn Horschig    | Artinis Medical Systems B.V.     |
+| Eike Middell     | IBS Lab, TU Berlin, BIFOLD       |
+| Johann Benerradi | University of Cambridge          |
+
+Previous members of the steering committee:
+
 | Name           |          Institution             |
 |----------------|----------------------------------|
 | David Boas     | Boston University                |
 | Robert Luke    | AE Studio                        |
 | Samuel Powell  | Gowerlabs                        |
-| Jörn Horschig  | Artinis Medical Systems B.V.     |
-
 
 The current maintainers are:
 
 | Name             |          Institution             |
 |------------------|----------------------------------|
 | Sreekanth Kura   | Boston University                |
-| Eike Middell     | IBS Lab, TU Berlin, BIFOLD       |
-| Johann Benerradi | University of Cambridge          |
 
 We are in the process of developing the maintainers team,
 please contact us if you would like to contribute.
