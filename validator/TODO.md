@@ -30,6 +30,16 @@ All other checks match the PR description and need no action.
 | [Modality-specific probe parameters required (e.g. `frequencies` for FD)](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830565) | ⏸ parked — *"same as pysnirf2"* | spec requires it; pysnirf2 also skips it |
 | [Aux time-vector length not checked](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830984) | ⏸ parked — *"same as pysnirf2"* | spec requires it; pysnirf2 also skips it (data-block `INVALID_TIME` is properly implemented) |
 
+## Edouard's review comments (Edouard2laire)
+
+All three threads resolved — one applied, two deferred to spec issues. Not part of the pysnirf2-parity tables above.
+
+| # | Comment | Reply | Status |
+|---|---|---|---|
+| 1 | **README conda env** — suggestion: `conda create -n snirfblueprint python=3.12` | — | ✅ Applied, thread resolved |
+| 2 | **`sourceLabels` should accept 1D or 2D** — suggestion: `sourceLabels: Optional[String1D\|String2D] = None` | "I agree here, but this is not in the specs — better to wait for #182 and make this change as part of the PR addressing the issue" | ⏸ Deferred → #182 (tracked as PR #193) |
+| 3 | **Paired optode positions** — suggested a `require_optodes_pos` validator enforcing *(sourcePos2D **and** detectorPos2D) OR (sourcePos3D **and** detectorPos3D)* (current code would accept `sourcePos2D` + `detectorPos3D`) | "This is in the validator but not in the specs — better to resolve as a dedicated PR solving #168; the validator should match the specs exactly and be updated with spec PRs" | ⏸ Deferred → #168 (deliberately **not** implemented — the two independent OR checks remain) |
+
 ## Decisions
 
 - **REQUIRED_INDEXED_GROUP_EMPTY** (removed from Table 1): legitimately implemented — the loader never produces empty lists for recognized indexed prefixes (list assignment only when ≥1 indexed child exists), `nirs: list[Nirs]` and `Nirs.data: list[Data]` are required fields, and the measurementList/measurementLists XOR validator covers `measurementList`. An empty/missing required indexed group is therefore always rejected via a natural `ValidationError` ("field required" / "one of ... required"). Optional indexed groups (stim/aux) empty = Info-level OPTIONAL_INDEXED_GROUP_EMPTY, declared unimplemented. If desired, the description could note it is "enforced via required fields + XOR check".
