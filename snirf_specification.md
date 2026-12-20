@@ -31,8 +31,8 @@ Shared Near Infrared Spectroscopy Format (SNIRF) Specification
        * [data.measurementList.dataTypeIndex](#nirsidatajmeasurementlistkdatatypeindex)
        * [data.measurementList.sourcePower](#nirsidatajmeasurementlistksourcepower)
        * [data.measurementList.detectorGain](#nirsidatajmeasurementlistkdetectorgain)
-	   * [data.measurementLists](#nirsidatajmeasurementlists)
-	   * [data.measurementLists.sourceIndex](#nirsidatajmeasurementlistssourceindex)
+	     * [data.measurementLists](#nirsidatajmeasurementlists)
+	     * [data.measurementLists.sourceIndex](#nirsidatajmeasurementlistssourceindex)
        * [data.measurementLists.detectorIndex](#nirsidatajmeasurementlistsdetectorindex)
        * [data.measurementLists.wavelengthIndex](#nirsidatajmeasurementlistswavelengthindex)
        * [data.measurementLists.wavelengthActual](#nirsidatajmeasurementlistswavelengthactual)
@@ -859,10 +859,10 @@ of this field is paired with the indexing of `probe.correlationTimeDelayWidths`.
 #### /nirs(i)/probe/correlationTimeDelayWidths 
 * **Presence**: optional 
 * **Type**:  numeric 1-D array
-* **Location**: `/nirs(i)/probe/correlationTimeDelayWidth`
+* **Location**: `/nirs(i)/probe/correlationTimeDelayWidths`
 
 This field describes the time delay widths (in `TimeUnit` units) used for diffuse correlation 
-spectroscopy measurements. This field is only required for gated time domain 
+spectroscopy measurements. This field is only required for diffuse correlation spectroscopy 
 data types, and is indexed by `measurementList(k).dataTypeIndex`. The indexing 
 of this field is paired with the indexing of `probe.correlationTimeDelays`.  
 
