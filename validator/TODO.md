@@ -16,12 +16,6 @@
 | FIXED_LENGTH_STRING | **Not implemented**, despite `[x]` "implemented similarly to pysnirf2": fixed-length string arrays → hard error (dtype ≠ object), fixed-length scalars → pass silently with no warning | ✗ open — Copilot [r4625830685](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830685): implement warning + normalization, or rewrite the line |
 | INT_64 | Not implemented — the description explicitly marks this `[ ]` "not implemented as it is just recommended" (description and code agree) | ⏸ intentionally skipped (declared in the description). Spec only recommends 32-bit integer types; revisit if you want to add the warning |
 
-## Table 3 — Remaining Copilot comments not covered by Tables 1–2
-
-| Copilot comment | Status | Touches |
-|---|---|---|
-| [Aux time-vector length not checked](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830984) | ⏸ parked — *"same as pysnirf2"* | spec requires it; pysnirf2 also skips it (data-block `INVALID_TIME` is properly implemented) |
-
 ## Edouard's review comments
 
 | Comment | Reply | Status |

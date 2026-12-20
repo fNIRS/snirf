@@ -132,6 +132,27 @@ def test_mismatched_detectorindex_detectorpos(tmp_path, capsys):
     assert "Field detectorIndex and detectorPos2D should match" in out
 
 
+def test_mismatched_aux_time(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].aux[0].time = result.nirs[0].aux[0].time[:-1]
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field dataTimeSeries and time should match" in out
+
+
+def test_valid_aux_time_length_two(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    t = result.nirs[0].aux[0].time
+    result.nirs[0].aux[0].time = np.array([t[0], t[1] - t[0]])  # [start, spacing]
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "error" not in out.lower()
+
+
 def test_mismatched_wavelengthindex_wavelengthlabels(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
     result.nirs[0].probe.wavelengths = result.nirs[0].probe.wavelengths[:-1]
@@ -252,6 +273,17 @@ def test_mismatched_datatimeseries_time(tmp_path, capsys):
     out = capsys.readouterr().out
     assert result is None and "Valid SNIRFModel" not in out
     assert "Field dataTimeSeries and time should match" in out
+
+
+def test_valid_datatimeseries_time_length_two(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    t = result.nirs[0].data[0].time
+    result.nirs[0].data[0].time = np.array([t[0], t[1] - t[0]])  # [start, spacing]
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "error" not in out.lower()
 
 
 def test_invalid_data(tmp_path, capsys):

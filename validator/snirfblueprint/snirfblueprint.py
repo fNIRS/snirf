@@ -591,6 +591,17 @@ class Aux(BaseModelWarnExtra):
     time: Float1D
     timeOffset: Float1D | MISSING = MISSING
 
+    # dataTimeSeries matches time
+    @model_validator(mode='after')
+    def match_datatimeseries_time(self) -> "Aux":
+        if self.time.shape[0] != 2:
+            if self.time.shape[0] != self.dataTimeSeries.shape[0]:
+                raise PydanticCustomError(
+                    "conflicting",
+                    "Field dataTimeSeries and time should match"
+                )
+        return self
+
 
 # LEVEL -3 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class MeasurementList(BaseModelWarnExtra):
