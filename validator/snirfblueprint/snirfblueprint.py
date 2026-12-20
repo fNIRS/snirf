@@ -184,6 +184,12 @@ def load_snirf_group(group, group_name, report=None):
                         f"Dataset {name} uses fixed-length strings; "
                         "variable-length strings are recommended"
                     )
+            if item.dtype.kind in "iu" and item.dtype != np.dtype(np.int32):
+                if report is not None:
+                    report.add_warning(
+                        f"Dataset {name} uses {item.dtype} integers; "
+                        "32-bit integers are recommended"
+                    )
             value = item[()]
             if isinstance(value, np.ndarray) and value.dtype.kind == "S":
                 value = value.astype(object)  # normalize to variable-length
@@ -237,6 +243,10 @@ def create_snirf_group(group, data):
             group.create_dataset(
                 key, data=value, dtype=h5py.string_dtype(encoding='utf-8')
             )
+        elif isinstance(value, np.ndarray) and value.dtype.kind in "iu":
+            group.create_dataset(key, data=value.astype(np.int32))
+        elif isinstance(value, (int, np.integer)) and not isinstance(value, bool):
+            group.create_dataset(key, data=np.int32(value))
         else:
             group.create_dataset(key, data=value)
 

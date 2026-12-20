@@ -10,7 +10,6 @@
 
 | Warning code | State in blueprint | What's left |
 |---|---|---|
-| INT_64 | Not implemented — the description explicitly marks this `[ ]` "not implemented as it is just recommended" (description and code agree) | ⏸ intentionally skipped (declared in the description). Spec only recommends 32-bit integer types; revisit if you want to add the warning |
 
 ## Edouard's review comments
 

@@ -113,26 +113,6 @@ def test_mismatched_sourceindex_sourcepos(tmp_path, capsys):
     assert "Field sourceIndex and sourcePos2D should match" in out
 
 
-def test_invalid_sourcepos2d_width(tmp_path, capsys):
-    result = read_snirf(VALID_SNIRF_ML_PATH)
-    result.nirs[0].probe.sourcePos2D = result.nirs[0].probe.sourcePos2D[:, :1]
-    result.save(f"{tmp_path}test.snirf")
-    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
-    out = capsys.readouterr().out
-    assert result is None and "Valid SNIRFModel" not in out
-    assert "Field sourcePos2D should have 2 columns" in out
-
-
-def test_invalid_detectorpos3d_width(tmp_path, capsys):
-    result = read_snirf(VALID_SNIRF_ML_PATH)
-    result.nirs[0].probe.detectorPos3D = np.zeros((1, 2))
-    result.save(f"{tmp_path}test.snirf")
-    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
-    out = capsys.readouterr().out
-    assert result is None and "Valid SNIRFModel" not in out
-    assert "Field detectorPos3D should have 3 columns" in out
-
-
 def test_mismatched_detectorindex_detectorlabels(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
     result.nirs[0].probe.detectorLabels = result.nirs[0].probe.detectorLabels[:-1]
@@ -151,60 +131,6 @@ def test_mismatched_detectorindex_detectorpos(tmp_path, capsys):
     out = capsys.readouterr().out
     assert result is None and "Valid SNIRFModel" not in out
     assert "Field detectorIndex and detectorPos2D should match" in out
-
-
-def test_mismatched_aux_time(tmp_path, capsys):
-    result = read_snirf(VALID_SNIRF_ML_PATH)
-    result.nirs[0].aux[0].time = result.nirs[0].aux[0].time[:-1]
-    result.save(f"{tmp_path}test.snirf")
-    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
-    out = capsys.readouterr().out
-    assert result is None and "Valid SNIRFModel" not in out
-    assert "Field dataTimeSeries and time should match" in out
-
-
-def test_valid_aux_time_length_two(tmp_path, capsys):
-    result = read_snirf(VALID_SNIRF_ML_PATH)
-    t = result.nirs[0].aux[0].time
-    result.nirs[0].aux[0].time = np.array([t[0], t[1] - t[0]])  # [start, spacing]
-    result.save(f"{tmp_path}test.snirf")
-    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
-    out = capsys.readouterr().out
-    assert result is not None and "Valid SNIRFModel" in out
-    assert "error" not in out.lower()
-
-
-def test_fixed_length_scalar_warns(tmp_path, capsys):
-    result = read_snirf(VALID_SNIRF_ML_PATH)
-    path = f"{tmp_path}/test.snirf"
-    result.save(path)
-    with h5py.File(path, "r+") as f:
-        f.create_dataset(
-            "nirs1/probe/coordinateSystem",
-            data=np.bytes_("fsaverage")
-        )
-    result = read_snirf(path, verbose=True)
-    out = capsys.readouterr().out
-    assert result is not None and "Valid SNIRFModel" in out
-    assert "warning" in out.lower()
-    assert "fixed-length strings" in out
-
-
-def test_fixed_length_array_warns(tmp_path, capsys):
-    result = read_snirf(VALID_SNIRF_ML_PATH)
-    path = f"{tmp_path}/test.snirf"
-    result.save(path)
-    with h5py.File(path, "r+") as f:
-        del f["nirs1/probe/detectorLabels"]
-        f.create_dataset(
-            "nirs1/probe/detectorLabels",
-            data=np.array([b"D1", b"D2", b"D3", b"D4"], dtype="|S2")
-        )
-    result = read_snirf(path, verbose=True)
-    out = capsys.readouterr().out
-    assert result is not None and "Valid SNIRFModel" in out
-    assert "warning" in out.lower()
-    assert "fixed-length strings" in out
 
 
 def test_mismatched_wavelengthindex_wavelengthlabels(tmp_path, capsys):
@@ -445,6 +371,80 @@ def test_warn_missing_coordinatesystemdescription(tmp_path, capsys):
     assert "Field coordinateSystemDescription is required" in out
 
 
+def test_fixed_length_scalar_warns(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    path = f"{tmp_path}/test.snirf"
+    result.save(path)
+    with h5py.File(path, "r+") as f:
+        f.create_dataset(
+            "nirs1/probe/coordinateSystem",
+            data=np.bytes_("fsaverage")
+        )
+    result = read_snirf(path, verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "warning" in out.lower()
+    assert "fixed-length strings" in out
+
+
+def test_fixed_length_array_warns(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    path = f"{tmp_path}/test.snirf"
+    result.save(path)
+    with h5py.File(path, "r+") as f:
+        del f["nirs1/probe/detectorLabels"]
+        f.create_dataset(
+            "nirs1/probe/detectorLabels",
+            data=np.array([b"D1", b"D2", b"D3", b"D4"], dtype="|S2")
+        )
+    result = read_snirf(path, verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "warning" in out.lower()
+    assert "fixed-length strings" in out
+
+
+def test_invalid_sourcepos2d_width(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.sourcePos2D = result.nirs[0].probe.sourcePos2D[:, :1]
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field sourcePos2D should have 2 columns" in out
+
+
+def test_invalid_detectorpos3d_width(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.detectorPos3D = np.zeros((1, 2))
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field detectorPos3D should have 3 columns" in out
+
+
+def test_mismatched_aux_time(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].aux[0].time = result.nirs[0].aux[0].time[:-1]
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field dataTimeSeries and time should match" in out
+
+
+def test_valid_aux_time_length_two(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    t = result.nirs[0].aux[0].time
+    result.nirs[0].aux[0].time = np.array([t[0], t[1] - t[0]])  # [start, spacing]
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "error" not in out.lower()
+
+
 # LEVEL -3 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 def test_warn_zero_ml_index(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
@@ -508,6 +508,40 @@ def test_missing_ml_datatype(tmp_path, capsys):
     out = capsys.readouterr().out
     assert result is None and "Valid SNIRFModel" not in out
     assert "Field dataTypeLabel is required when dataType is 99999" in out
+
+
+def test_non_int32_scalar_warns(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    path = f"{tmp_path}/test.snirf"
+    result.save(path)
+    with h5py.File(path, "r+") as f:
+        del f["nirs1/data1/measurementList1/dataType"]
+        f.create_dataset(
+            "nirs1/data1/measurementList1/dataType",
+            data=np.int64(result.nirs[0].data[0].measurementList[0].dataType)
+        )
+    result = read_snirf(path, verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "warning" in out.lower()
+    assert "32-bit integers are recommended" in out
+
+
+def test_non_int32_array_warns(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_MLS_PATH)
+    path = f"{tmp_path}/test.snirf"
+    result.save(path)
+    with h5py.File(path, "r+") as f:
+        del f["nirs1/data1/measurementLists/sourceIndex"]
+        f.create_dataset(
+            "nirs1/data1/measurementLists/sourceIndex",
+            data=result.nirs[0].data[0].measurementLists.sourceIndex.astype(np.int64)
+        )
+    result = read_snirf(path, verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "warning" in out.lower()
+    assert "32-bit integers are recommended" in out
 
 
 def test_warn_zero_mls_index(tmp_path, capsys):
