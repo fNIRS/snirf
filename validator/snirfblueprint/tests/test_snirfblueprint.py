@@ -2,7 +2,7 @@ import numpy as np
 import warnings
 
 from pathlib import Path
-from snirfblueprint import read_snirf
+from snirfblueprint import read_snirf, SNIRFModel
 
 VALID_SNIRF_ML_PATH = f"{Path(__file__).parent}/data/valid_ml.snirf"
 VALID_SNIRF_MLS_PATH = f"{Path(__file__).parent}/data/valid_mls.snirf"
@@ -23,6 +23,15 @@ def test_valid_measurementlists(capsys):
     assert result is not None and "Valid SNIRFModel" in out
     assert "error" not in out.lower()
     assert "warning" not in out.lower()
+
+def test_model_validate_without_context():
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    rebuilt = SNIRFModel.model_validate(result.model_dump())
+    assert rebuilt is not None
+    assert len(rebuilt.nirs) == len(result.nirs)
+    assert np.array_equal(
+        rebuilt.nirs[0].probe.wavelengths, result.nirs[0].probe.wavelengths
+    )
 
 
 # FILE PATH ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

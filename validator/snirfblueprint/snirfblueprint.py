@@ -260,9 +260,9 @@ class BaseModelWarnExtra(BaseModelAllowExtra):
     @model_validator(mode="before")
     @classmethod
     def warn_extra_fields(cls, data: Any, info: ValidationInfo) -> Any:
-        report = info.context.get("report")
+        report = info.context.get("report") if info.context else None
         extra_fields = set(data) - set(cls.model_fields)
-        if extra_fields:
+        if report is not None and extra_fields:
             report.add_warning(
                 f"Extra fields present in {cls.__name__} ({', '.join(extra_fields)})"
             )
@@ -548,8 +548,8 @@ class Probe(BaseModelWarnExtra):
     # Warn if unrecognized coordinateSystem
     @model_validator(mode='after')
     def check_coordinatesystem(self, info: ValidationInfo) -> "Probe":
-        report = info.context.get("report")
-        if self.coordinateSystem is not None:
+        report = info.context.get("report") if info.context else None
+        if report is not None and self.coordinateSystem is not None:
             if self.coordinateSystem.decode() not in RECOGNIZED_COORDINATE_SYSTEMS:
                 report.add_warning(
                     "Value of coordinateSystem is not recognized (see Appendix)"
@@ -559,8 +559,8 @@ class Probe(BaseModelWarnExtra):
     # Warn if missing coordinateSystemDescription with unrecognized coordinateSystem
     @model_validator(mode='after')
     def check_coordinatesystemdescription(self, info: ValidationInfo) -> "Probe":
-        report = info.context.get("report")
-        if self.coordinateSystem is not None:
+        report = info.context.get("report") if info.context else None
+        if report is not None and self.coordinateSystem is not None:
             if (
                 self.coordinateSystem.decode() not in RECOGNIZED_COORDINATE_SYSTEMS
                 and self.coordinateSystemDescription is None
@@ -600,8 +600,8 @@ class MeasurementList(BaseModelWarnExtra):
     def check_non_null(
         cls, v: NonNegativeInt, info: ValidationInfo
     ) -> NonNegativeInt:
-        report = info.context.get("report")
-        if v == 0:
+        report = info.context.get("report") if info.context else None
+        if report is not None and v == 0:
             report.add_warning(
                 f"An index of zero in {info.field_name} is usually undefined"
             )
@@ -613,8 +613,8 @@ class MeasurementList(BaseModelWarnExtra):
     def check_recognized_datatypelabel(
         cls, v: str | bytes, info: ValidationInfo
     ) -> str | bytes:
-        report = info.context.get("report")
-        if v.decode() not in RECOGNIZED_DATA_TYPE_LABELS:
+        report = info.context.get("report") if info.context else None
+        if report is not None and v.decode() not in RECOGNIZED_DATA_TYPE_LABELS:
             report.add_warning(
                 f"Value of {info.field_name} is not recognized (see Appendix)"
             )
@@ -626,8 +626,8 @@ class MeasurementList(BaseModelWarnExtra):
     def check_recognized_datatype(
         cls, v: NonNegativeInt, info: ValidationInfo
     ) -> NonNegativeInt:
-        report = info.context.get("report")
-        if v not in RECOGNIZED_DATA_TYPES:
+        report = info.context.get("report") if info.context else None
+        if report is not None and v not in RECOGNIZED_DATA_TYPES:
             report.add_warning(
                 f"Value of {info.field_name} is not recognized (see Appendix)"
             )
@@ -663,8 +663,8 @@ class MeasurementLists(BaseModelWarnExtra):
     def check_non_null(
         cls, v: NonNegativeInt1D, info: ValidationInfo
     ) -> NonNegativeInt1D:
-        report = info.context.get("report")
-        if np.any(v == 0):
+        report = info.context.get("report") if info.context else None
+        if report is not None and np.any(v == 0):
             report.add_warning(
                 f"An index of zero in {info.field_name} is usually undefined"
             )
@@ -676,12 +676,13 @@ class MeasurementLists(BaseModelWarnExtra):
     def check_recognized_datatypelabel(
         cls, v: String1D, info: ValidationInfo
     ) -> String1D:
-        report = info.context.get("report")
-        v_str = np.array([s.decode() for s in v])
-        if np.any(~np.isin(v_str, RECOGNIZED_DATA_TYPE_LABELS)):
-            report.add_warning(
-                f"Value of {info.field_name} is not recognized (see Appendix)"
-            )
+        report = info.context.get("report") if info.context else None
+        if report is not None:
+            v_str = np.array([s.decode() for s in v])
+            if np.any(~np.isin(v_str, RECOGNIZED_DATA_TYPE_LABELS)):
+                report.add_warning(
+                    f"Value of {info.field_name} is not recognized (see Appendix)"
+                )
         return v
 
     # Warn if unrecognized dataType
@@ -690,8 +691,8 @@ class MeasurementLists(BaseModelWarnExtra):
     def check_recognized_datatype(
         cls, v: NonNegativeInt1D, info: ValidationInfo
     ) -> NonNegativeInt1D:
-        report = info.context.get("report")
-        if np.any(~np.isin(v, RECOGNIZED_DATA_TYPES)):
+        report = info.context.get("report") if info.context else None
+        if report is not None and np.any(~np.isin(v, RECOGNIZED_DATA_TYPES)):
             report.add_warning(
                 f"Value of {info.field_name} is not recognized (see Appendix)"
             )
@@ -734,7 +735,7 @@ def read_snirf(file_path, verbose=False):
         print(f"{RED}ERROR: Valid SNIRF files must end with .snirf{RESET}")
 
     else:
-        report = ValidationInfoReport()
+        report = ValidationInfoReport() if verbose else None
         try:
             with h5py.File(file_path, "r") as f:
                 data = load_snirf_group(f, os.path.basename(file_path))
