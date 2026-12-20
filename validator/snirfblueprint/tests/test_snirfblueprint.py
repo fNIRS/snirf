@@ -113,6 +113,26 @@ def test_mismatched_sourceindex_sourcepos(tmp_path, capsys):
     assert "Field sourceIndex and sourcePos2D should match" in out
 
 
+def test_invalid_sourcepos2d_width(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.sourcePos2D = result.nirs[0].probe.sourcePos2D[:, :1]
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field sourcePos2D should have 2 columns" in out
+
+
+def test_invalid_detectorpos3d_width(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.detectorPos3D = np.zeros((1, 2))
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field detectorPos3D should have 3 columns" in out
+
+
 def test_mismatched_detectorindex_detectorlabels(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
     result.nirs[0].probe.detectorLabels = result.nirs[0].probe.detectorLabels[:-1]

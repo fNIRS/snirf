@@ -561,6 +561,50 @@ class Probe(BaseModelWarnExtra):
             )
         return self
 
+    # sourcePos2D has 2 columns
+    @field_validator("sourcePos2D")
+    @classmethod
+    def check_shape_sourcepos2d(cls, v: Float2D) -> Float2D:
+        if v.shape[1] != 2:
+            raise PydanticCustomError(
+                "shape",
+                "Field sourcePos2D should have 2 columns"
+            )
+        return v
+
+    # sourcePos3D has 3 columns
+    @field_validator("sourcePos3D")
+    @classmethod
+    def check_shape_sourcepos3d(cls, v: Float2D) -> Float2D:
+        if v.shape[1] != 3:
+            raise PydanticCustomError(
+                "shape",
+                "Field sourcePos3D should have 3 columns"
+            )
+        return v
+
+    # detectorPos2D has 2 columns
+    @field_validator("detectorPos2D")
+    @classmethod
+    def check_shape_detectorpos2d(cls, v: Float2D) -> Float2D:
+        if v.shape[1] != 2:
+            raise PydanticCustomError(
+                "shape",
+                "Field detectorPos2D should have 2 columns"
+            )
+        return v
+
+    # detectorPos3D has 3 columns
+    @field_validator("detectorPos3D")
+    @classmethod
+    def check_shape_detectorpos3d(cls, v: Float2D) -> Float2D:
+        if v.shape[1] != 3:
+            raise PydanticCustomError(
+                "shape",
+                "Field detectorPos3D should have 3 columns"
+            )
+        return v
+
     # Warn if unrecognized coordinateSystem
     @model_validator(mode='after')
     def check_coordinatesystem(self, info: ValidationInfo) -> "Probe":

@@ -4,7 +4,7 @@
 
 | Error code | State in blueprint | What's left |
 |---|---|---|
-| INVALID_DATASET_SHAPE | ndim checks in place, but two gaps: (a) optode positions accept any width — `sourcePos2D` of shape `(n,1)` is accepted; (b) `aux.timeOffset` is modeled as `Float1D` while the spec says scalar → conforming scalar rejected, non-conforming array accepted | (a) ✗ open — Copilot [r4625830900](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830900); (b) ⏸ parked — *"Issue #191"* (Copilot [r4625830948](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830948)) |
+| INVALID_DATASET_SHAPE (`aux.timeOffset`) | `aux.timeOffset` is modeled as `Float1D` while the spec says scalar → conforming scalar rejected, non-conforming array accepted | ⏸ parked — *"Issue #191"* (Copilot [r4625830948](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830948)) |
 | INVALID_STIM_DATALABELS | Addressed, but **stricter** than the pysnirf2 line: blueprint fails on *any* `dataLabels`/`data` length mismatch, while pysnirf2 only flags when dataLabels *exceeds* the column count | Decide: keep the strictness (recommended — files with missing labels are also broken) and note "stricter than pysnirf2" in the description, or relax to "exceeds" for exact parity |
 
 ## Table 2 — Warnings: CAPSLOCK lines from the PR description not fully addressed by blueprint
