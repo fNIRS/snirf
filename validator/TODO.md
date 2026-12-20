@@ -1,7 +1,4 @@
-# TODO — PR #181 (snirfblueprint) vs PR description vs Copilot review
-
-Status: compiled against `snirfblueprint.py` on the `pydantic` branch.
-All other checks match the PR description and need no action.
+# TODO — PR #181 (snirfblueprint) vs PR description vs reviews
 
 ## Table 1 — Errors: CAPSLOCK lines from the PR description not fully addressed by blueprint
 
@@ -23,29 +20,19 @@ All other checks match the PR description and need no action.
 
 | Copilot comment | Status | Touches |
 |---|---|---|
-| [`SNIRFModel` construction crashes without the internal report context](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830776) | ✅ fixed | none — pure API/implementation. All report lookups now guarded (`info.context` may be `None`); `read_snirf` only creates a report when `verbose`. Regression test: `test_model_validate_without_context` |
 | [Non-dict group input → uncaught `TypeError` instead of validation error](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830799) | ✗ open | INVALID_DATASET_TYPE (check exists; this is a crash on malformed files) |
 | [Optional `sourceLabels`/`detectorLabels` not guarded → `AttributeError`](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830835) | ✗ open | INVALID_SOURCE_INDEX / INVALID_DETECTOR_INDEX (checks exist; crash on valid files without labels) |
 | [Unconditional `.decode()` → `AttributeError` on Python `str`](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830923) | ✗ open | UNRECOGNIZED_COORDINATE_SYSTEM / NO_COORDINATE_SYSTEM_DESCRIPTION / UNRECOGNIZED_DATA_TYPE_LABEL (all work on loaded files — bytes only; crashes on Python-constructed models) |
 | [Modality-specific probe parameters required (e.g. `frequencies` for FD)](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830565) | ⏸ parked — *"same as pysnirf2"* | spec requires it; pysnirf2 also skips it |
 | [Aux time-vector length not checked](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830984) | ⏸ parked — *"same as pysnirf2"* | spec requires it; pysnirf2 also skips it (data-block `INVALID_TIME` is properly implemented) |
 
-## Edouard's review comments (Edouard2laire)
+## Edouard's review comments
 
-All three threads resolved — one applied, two deferred to spec issues. Not part of the pysnirf2-parity tables above.
-
-| # | Comment | Reply | Status |
-|---|---|---|---|
-| 1 | **README conda env** — suggestion: `conda create -n snirfblueprint python=3.12` | — | ✅ Applied, thread resolved |
-| 2 | **`sourceLabels` should accept 1D or 2D** — suggestion: `sourceLabels: Optional[String1D\|String2D] = None` | "I agree here, but this is not in the specs — better to wait for #182 and make this change as part of the PR addressing the issue" | ⏸ Deferred → #182 (tracked as PR #193) |
-| 3 | **Paired optode positions** — suggested a `require_optodes_pos` validator enforcing *(sourcePos2D **and** detectorPos2D) OR (sourcePos3D **and** detectorPos3D)* (current code would accept `sourcePos2D` + `detectorPos3D`) | "This is in the validator but not in the specs — better to resolve as a dedicated PR solving #168; the validator should match the specs exactly and be updated with spec PRs" | ⏸ Deferred → #168 (deliberately **not** implemented — the two independent OR checks remain) |
+| Comment | Reply | Status |
+|---|---|---|
+| **`sourceLabels` should accept 1D or 2D** — suggestion: `sourceLabels: Optional[String1D\|String2D] = None` | "I agree here, but this is not in the specs — better to wait for #182 and make this change as part of the PR addressing the issue" | ⏸ Deferred → #182 (tracked as PR #193) |
+| **Paired optode positions** — suggested a `require_optodes_pos` validator enforcing *(sourcePos2D **and** detectorPos2D) OR (sourcePos3D **and** detectorPos3D)* (current code would accept `sourcePos2D` + `detectorPos3D`) | "This is in the validator but not in the specs — better to resolve as a dedicated PR solving #168; the validator should match the specs exactly and be updated with spec PRs" | ⏸ Deferred → #168 (deliberately **not** implemented — the two independent OR checks remain) |
 
 ## Decisions
 
-- **REQUIRED_INDEXED_GROUP_EMPTY** (removed from Table 1): legitimately implemented — the loader never produces empty lists for recognized indexed prefixes (list assignment only when ≥1 indexed child exists), `nirs: list[Nirs]` and `Nirs.data: list[Data]` are required fields, and the measurementList/measurementLists XOR validator covers `measurementList`. An empty/missing required indexed group is therefore always rejected via a natural `ValidationError` ("field required" / "one of ... required"). Optional indexed groups (stim/aux) empty = Info-level OPTIONAL_INDEXED_GROUP_EMPTY, declared unimplemented. If desired, the description could note it is "enforced via required fields + XOR check".
-
-## Totals
-
-- Table 1: 2 error lines
-- Table 2: 4 warning lines (3 discrepancies + 1 documented skip)
-- Table 3: 6 Copilot items (4 open code fixes, 2 parked parity decisions)
+- **REQUIRED_INDEXED_GROUP_EMPTY**: legitimately implemented — the loader never produces empty lists for recognized indexed prefixes (list assignment only when ≥1 indexed child exists), `nirs: list[Nirs]` and `Nirs.data: list[Data]` are required fields, and the measurementList/measurementLists XOR validator covers `measurementList`. An empty/missing required indexed group is therefore always rejected via a natural `ValidationError` ("field required" / "one of ... required"). Optional indexed groups (stim/aux) empty = Info-level OPTIONAL_INDEXED_GROUP_EMPTY, declared unimplemented. If desired, the description could note it is "enforced via required fields + XOR check".
