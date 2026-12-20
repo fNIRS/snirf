@@ -310,11 +310,12 @@ class Nirs(BaseModelWarnExtra):
                 source_indices = dat.measurementLists.sourceIndex
             elif dat.measurementList is not None:
                 source_indices = [ml.sourceIndex for ml in dat.measurementList]
-            if np.max(source_indices) > self.probe.sourceLabels.shape[0]:
-                raise PydanticCustomError(
-                    "conflicting",
-                    "Field sourceIndex and sourceLabels should match"
-                )
+            if self.probe.sourceLabels is not None:
+                if np.max(source_indices) > self.probe.sourceLabels.shape[0]:
+                    raise PydanticCustomError(
+                        "conflicting",
+                        "Field sourceIndex and sourceLabels should match"
+                    )
         return self
 
     # sourceIndex matches sourcePos2D/sourcePos3D
@@ -347,11 +348,12 @@ class Nirs(BaseModelWarnExtra):
                 detector_indices = dat.measurementLists.detectorIndex
             elif dat.measurementList is not None:
                 detector_indices = [ml.detectorIndex for ml in dat.measurementList]
-            if np.max(detector_indices) > self.probe.detectorLabels.shape[0]:
-                raise PydanticCustomError(
-                    "conflicting",
-                    "Field detectorIndex and detectorLabels should match"
-                )
+            if self.probe.detectorLabels is not None:
+                if np.max(detector_indices) > self.probe.detectorLabels.shape[0]:
+                    raise PydanticCustomError(
+                        "conflicting",
+                        "Field detectorIndex and detectorLabels should match"
+                    )
         return self
 
     # detectorIndex matches detectorPos2D/detectorPos3D

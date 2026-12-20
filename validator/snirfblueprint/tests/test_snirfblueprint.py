@@ -80,6 +80,17 @@ def test_warn_extra_field(tmp_path, capsys):
 
 
 # LEVEL -1 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+def test_valid_missing_optional_labels(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.sourceLabels = None
+    result.nirs[0].probe.detectorLabels = None
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "error" not in out.lower()
+
+
 def test_mismatched_sourceindex_sourcelabels(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
     result.nirs[0].probe.sourceLabels = result.nirs[0].probe.sourceLabels[:-1]
