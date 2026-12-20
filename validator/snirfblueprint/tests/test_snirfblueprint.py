@@ -371,7 +371,7 @@ def test_warn_missing_coordinatesystemdescription(tmp_path, capsys):
     assert "Field coordinateSystemDescription is required" in out
 
 
-def test_fixed_length_scalar_warns(tmp_path, capsys):
+def test_warn_fixed_length_scalar(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
     path = f"{tmp_path}/test.snirf"
     result.save(path)
@@ -387,7 +387,7 @@ def test_fixed_length_scalar_warns(tmp_path, capsys):
     assert "fixed-length strings" in out
 
 
-def test_fixed_length_array_warns(tmp_path, capsys):
+def test_warn_fixed_length_array(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
     path = f"{tmp_path}/test.snirf"
     result.save(path)
@@ -510,7 +510,7 @@ def test_missing_ml_datatype(tmp_path, capsys):
     assert "Field dataTypeLabel is required when dataType is 99999" in out
 
 
-def test_non_int32_scalar_warns(tmp_path, capsys):
+def test_warn_non_int32_scalar(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
     path = f"{tmp_path}/test.snirf"
     result.save(path)
@@ -527,7 +527,7 @@ def test_non_int32_scalar_warns(tmp_path, capsys):
     assert "32-bit integers are recommended" in out
 
 
-def test_non_int32_array_warns(tmp_path, capsys):
+def test_warn_non_int32_array(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_MLS_PATH)
     path = f"{tmp_path}/test.snirf"
     result.save(path)

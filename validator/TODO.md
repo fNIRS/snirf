@@ -6,11 +6,6 @@
 |---|---|---|
 | INVALID_DATASET_SHAPE (`aux.timeOffset`) | `aux.timeOffset` is modeled as `Float1D` while the spec says scalar → conforming scalar rejected, non-conforming array accepted | ⏸ parked — *"Issue #191"* (Copilot [r4625830948](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830948)) |
 
-## Table 2 — Warnings: CAPSLOCK lines from the PR description not fully addressed by blueprint
-
-| Warning code | State in blueprint | What's left |
-|---|---|---|
-
 ## Edouard's review comments
 
 | Comment | Reply | Status |
