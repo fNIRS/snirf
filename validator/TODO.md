@@ -10,8 +10,6 @@
 
 | Warning code | State in blueprint | What's left |
 |---|---|---|
-| UNRECOGNIZED_DATA_TYPE_LABEL | Implemented as warning, but pysnirf2's baseline for this code is **FATAL** (severity 3), not warning as the description's section heading implies | Report the intentional FATAL → warning reclassification in the description (or fix the baseline if not intentional) |
-| UNRECOGNIZED_DATA_TYPE | Same — FATAL in pysnirf2, warning in blueprint | Same as above |
 | INT_64 | Not implemented — the description explicitly marks this `[ ]` "not implemented as it is just recommended" (description and code agree) | ⏸ intentionally skipped (declared in the description). Spec only recommends 32-bit integer types; revisit if you want to add the warning |
 
 ## Edouard's review comments
