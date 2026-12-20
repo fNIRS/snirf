@@ -143,6 +143,79 @@ def test_mismatched_wavelengthindex_wavelengthlabels(tmp_path, capsys):
     assert "Field wavelengthIndex and wavelengths should match" in out
 
 
+def test_valid_frequencies(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.frequencies = np.array([10.0, 20.0])
+    result.nirs[0].data[0].measurementList[0].dataType = 101
+    result.nirs[0].data[0].measurementList[0].dataTypeIndex = 2
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "error" not in out.lower()
+
+
+def test_valid_frequencies_mls(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_MLS_PATH)
+    result.nirs[0].probe.frequencies = np.array([10.0, 20.0])
+    result.nirs[0].data[0].measurementLists.dataType = np.array(
+        [101] * result.nirs[0].data[0].measurementLists.dataType.shape[0]
+    )
+    result.nirs[0].data[0].measurementLists.dataTypeIndex = np.array(
+        [1, 2] * (result.nirs[0].data[0].measurementLists.dataType.shape[0] // 2)
+    )
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "error" not in out.lower()
+
+
+def test_missing_frequencies(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].data[0].measurementList[0].dataType = 101
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field frequencies is required for dataType 101-200" in out
+
+
+def test_missing_frequencies_mls(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_MLS_PATH)
+    result.nirs[0].data[0].measurementLists.dataType = np.array(
+        [101] * result.nirs[0].data[0].measurementLists.dataType.shape[0]
+    )
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field frequencies is required for dataType 101-200" in out
+
+
+def test_missing_timedelaywidths(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.timeDelays = np.array([0.1])
+    result.nirs[0].data[0].measurementList[0].dataType = 201
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field timeDelayWidths is required for dataType 201-300" in out
+
+
+def test_mismatched_datatypeindex_frequencies(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.frequencies = np.array([10.0])
+    result.nirs[0].data[0].measurementList[0].dataType = 101
+    result.nirs[0].data[0].measurementList[0].dataTypeIndex = 2
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field dataTypeIndex and frequencies should match" in out
+
+
 # LEVEL -2 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 def test_valid_extra_field(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)

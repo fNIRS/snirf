@@ -415,6 +415,45 @@ class Nirs(BaseModelWarnExtra):
                 )
         return self
 
+    # Modality-specific probe params required and indexed by dataTypeIndex
+    @model_validator(mode='after')
+    def check_modality_probe_params(self) -> "Nirs":
+        for lo, hi, fields in [
+            (101, 200, ["frequencies"]),
+            (201, 300, ["timeDelays", "timeDelayWidths"]),
+            (301, 400, ["momentOrders"]),
+            (401, 500, ["correlationTimeDelays", "correlationTimeDelayWidths"]),
+        ]:
+            for dat in self.data:
+                if dat.measurementLists is not MISSING:
+                    data_types = np.asarray(dat.measurementLists.dataType)
+                    data_type_indices = np.asarray(dat.measurementLists.dataTypeIndex)
+                elif dat.measurementList is not MISSING:
+                    data_types = np.array(
+                        [ml.dataType for ml in dat.measurementList]
+                    )
+                    data_type_indices = np.array(
+                        [ml.dataTypeIndex for ml in dat.measurementList]
+                    )
+                else:
+                    continue
+                mask = (data_types >= lo) & (data_types <= hi)
+                if not np.any(mask):
+                    continue
+                for field in fields:
+                    value = getattr(self.probe, field)
+                    if value is MISSING:
+                        raise PydanticCustomError(
+                            "missing",
+                            f"Field {field} is required for dataType {lo}-{hi}"
+                        )
+                    if np.max(data_type_indices[mask]) > value.shape[0]:
+                        raise PydanticCustomError(
+                            "conflicting",
+                            f"Field dataTypeIndex and {field} should match"
+                        )
+        return self
+
 
 # LEVEL -2 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class MetaDataTags(BaseModelAllowExtra):
