@@ -864,7 +864,7 @@ of this field is paired with the indexing of `probe.correlationTimeDelayWidths`.
 * **Location**: `/nirs(i)/probe/correlationTimeDelayWidths`
 
 This field describes the time delay widths (in `TimeUnit` units) used for diffuse correlation 
-spectroscopy measurements. This field is only required for gated time domain 
+spectroscopy measurements. This field is only required for diffuse correlation spectroscopy
 data types, and is indexed by `measurementList(k).dataTypeIndex`. The indexing 
 of this field is paired with the indexing of `probe.correlationTimeDelays`.  
 
