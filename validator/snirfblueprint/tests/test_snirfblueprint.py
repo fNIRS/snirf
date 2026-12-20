@@ -2,6 +2,7 @@ import numpy as np
 import warnings
 
 from pathlib import Path
+from pydantic import MISSING
 from snirfblueprint import read_snirf, SNIRFModel
 
 VALID_SNIRF_ML_PATH = f"{Path(__file__).parent}/data/valid_ml.snirf"
@@ -82,8 +83,8 @@ def test_warn_extra_field(tmp_path, capsys):
 # LEVEL -1 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 def test_valid_missing_optional_labels(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
-    result.nirs[0].probe.sourceLabels = None
-    result.nirs[0].probe.detectorLabels = None
+    result.nirs[0].probe.sourceLabels = MISSING
+    result.nirs[0].probe.detectorLabels = MISSING
     result.save(f"{tmp_path}test.snirf")
     result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
     out = capsys.readouterr().out

@@ -5,10 +5,11 @@ import numpy as np
 import os
 import re
 
-from pydantic import (BaseModel, ConfigDict, AfterValidator, ValidationError,
-                      ValidationInfo, model_validator, field_validator)
+from pydantic import (BaseModel, ConfigDict, AfterValidator, MISSING,
+                      ValidationError, ValidationInfo, model_validator,
+                      field_validator)
 from pydantic_core import PydanticCustomError
-from typing import Optional, Annotated, Any
+from typing import Annotated, Any
 
 os.environ['PYDANTIC_ERRORS_INCLUDE_URL'] = 'false'
 GREEN = '\033[32m'
@@ -210,9 +211,6 @@ def create_snirf_group(group, data):
     Recursively creates an SNIRF HDF5 group from a Pydantic dictionary.
     """
     for key, value in data.items():
-        if value is None:
-            continue
-
         # Handle indexed prefixes
         if isinstance(value, list) and key in RECOGNIZED_INDEXED_PREFIXES:
             for idx, item in enumerate(value):
@@ -298,19 +296,19 @@ class SNIRFModel(BaseModelWarnExtra):
 class Nirs(BaseModelWarnExtra):
     metaDataTags: MetaDataTags  # simple
     data: list[Data]  # indexed
-    stim: Optional[list[Stim]] = None  # indexed
+    stim: list[Stim] | MISSING = MISSING  # indexed
     probe: Probe  # simple
-    aux: Optional[list[Aux]] = None  # indexed
+    aux: list[Aux] | MISSING = MISSING  # indexed
 
     # sourceIndex matches sourceLabels
     @model_validator(mode='after')
     def match_sourceindex_sourcelabels(self) -> "Nirs":
         for dat in self.data:
-            if dat.measurementLists is not None:
+            if dat.measurementLists is not MISSING:
                 source_indices = dat.measurementLists.sourceIndex
-            elif dat.measurementList is not None:
+            elif dat.measurementList is not MISSING:
                 source_indices = [ml.sourceIndex for ml in dat.measurementList]
-            if self.probe.sourceLabels is not None:
+            if self.probe.sourceLabels is not MISSING:
                 if np.max(source_indices) > self.probe.sourceLabels.shape[0]:
                     raise PydanticCustomError(
                         "conflicting",
@@ -322,17 +320,17 @@ class Nirs(BaseModelWarnExtra):
     @model_validator(mode='after')
     def match_sourceindex_sourcepos(self) -> "Nirs":
         for dat in self.data:
-            if dat.measurementLists is not None:
+            if dat.measurementLists is not MISSING:
                 source_indices = dat.measurementLists.sourceIndex
-            elif dat.measurementList is not None:
+            elif dat.measurementList is not MISSING:
                 source_indices = [ml.sourceIndex for ml in dat.measurementList]
-            if self.probe.sourcePos2D is not None:
+            if self.probe.sourcePos2D is not MISSING:
                 if np.max(source_indices) > self.probe.sourcePos2D.shape[0]:
                     raise PydanticCustomError(
                         "conflicting",
                         "Field sourceIndex and sourcePos2D should match"
                     )
-            if self.probe.sourcePos3D is not None:
+            if self.probe.sourcePos3D is not MISSING:
                 if np.max(source_indices) > self.probe.sourcePos3D.shape[0]:
                     raise PydanticCustomError(
                         "conflicting",
@@ -344,11 +342,11 @@ class Nirs(BaseModelWarnExtra):
     @model_validator(mode='after')
     def match_detectorindex_detectorlabels(self) -> "Nirs":
         for dat in self.data:
-            if dat.measurementLists is not None:
+            if dat.measurementLists is not MISSING:
                 detector_indices = dat.measurementLists.detectorIndex
-            elif dat.measurementList is not None:
+            elif dat.measurementList is not MISSING:
                 detector_indices = [ml.detectorIndex for ml in dat.measurementList]
-            if self.probe.detectorLabels is not None:
+            if self.probe.detectorLabels is not MISSING:
                 if np.max(detector_indices) > self.probe.detectorLabels.shape[0]:
                     raise PydanticCustomError(
                         "conflicting",
@@ -360,17 +358,17 @@ class Nirs(BaseModelWarnExtra):
     @model_validator(mode='after')
     def match_detectorindex_detectorpos(self) -> "Nirs":
         for dat in self.data:
-            if dat.measurementLists is not None:
+            if dat.measurementLists is not MISSING:
                 detector_indices = dat.measurementLists.detectorIndex
-            elif dat.measurementList is not None:
+            elif dat.measurementList is not MISSING:
                 detector_indices = [ml.detectorIndex for ml in dat.measurementList]
-            if self.probe.detectorPos2D is not None:
+            if self.probe.detectorPos2D is not MISSING:
                 if np.max(detector_indices) > self.probe.detectorPos2D.shape[0]:
                     raise PydanticCustomError(
                         "conflicting",
                         "Field detectorIndex and detectorPos2D should match"
                     )
-            if self.probe.detectorPos3D is not None:
+            if self.probe.detectorPos3D is not MISSING:
                 if np.max(detector_indices) > self.probe.detectorPos3D.shape[0]:
                     raise PydanticCustomError(
                         "conflicting",
@@ -382,9 +380,9 @@ class Nirs(BaseModelWarnExtra):
     @model_validator(mode='after')
     def match_wavelengthindex_wavelengths(self) -> "Nirs":
         for dat in self.data:
-            if dat.measurementLists is not None:
+            if dat.measurementLists is not MISSING:
                 wavelength_indices = dat.measurementLists.wavelengthIndex
-            elif dat.measurementList is not None:
+            elif dat.measurementList is not MISSING:
                 wavelength_indices = [ml.wavelengthIndex for ml in dat.measurementList]
             if np.max(wavelength_indices) > self.probe.wavelengths.shape[0]:
                 raise PydanticCustomError(
@@ -405,25 +403,25 @@ class MetaDataTags(BaseModelAllowExtra):
 
 
 class Data(BaseModelWarnExtra):
-    name: Optional[str | bytes] = None
+    name: str | bytes | MISSING = MISSING
     dataTimeSeries: Float2D
     time: Float1D
-    dataOffset: Optional[Float1D] = None
-    measurementList: Optional[list[MeasurementList]] = None  # indexed
-    measurementLists: Optional[MeasurementLists] = None  # simple
+    dataOffset: Float1D | MISSING = MISSING
+    measurementList: list[MeasurementList] | MISSING = MISSING  # indexed
+    measurementLists: MeasurementLists | MISSING = MISSING  # simple
 
     # measurementList XOR measurementLists
     @model_validator(mode='after')
     def require_measurementlist_xor_measurementlists(self) -> "Data":
         if (
-            self.measurementList is not None
-            and self.measurementLists is not None
+            self.measurementList is not MISSING
+            and self.measurementLists is not MISSING
         ):
             raise PydanticCustomError(
                 "conflicting",
                 "Field measurementList and measurementLists cannot both be present"
             )
-        if self.measurementList is None and self.measurementLists is None:
+        if self.measurementList is MISSING and self.measurementLists is MISSING:
             raise PydanticCustomError(
                 "missing",
                 "One of measurementList or measurementLists is required"
@@ -433,7 +431,7 @@ class Data(BaseModelWarnExtra):
     # dataTimeSeries matches measurementList
     @model_validator(mode='after')
     def match_datatimeseries_measurementlist(self) -> "Data":
-        if self.measurementList is not None:
+        if self.measurementList is not MISSING:
             if len(self.measurementList) != self.dataTimeSeries.shape[1]:
                 raise PydanticCustomError(
                     "conflicting",
@@ -444,11 +442,11 @@ class Data(BaseModelWarnExtra):
     # dataTimeSeries matches measurementLists
     @model_validator(mode='after')
     def match_datatimeseries_measurementlists(self) -> "Data":
-        if self.measurementLists is not None:
+        if self.measurementLists is not MISSING:
             ml_shapes = [
                 getattr(self.measurementLists, name).shape[0]
                 for name in MeasurementLists.model_fields
-                if getattr(self.measurementLists, name) is not None
+                if getattr(self.measurementLists, name) is not MISSING
             ]
             if not all(s == self.dataTimeSeries.shape[1] for s in ml_shapes):
                 raise PydanticCustomError(
@@ -460,7 +458,7 @@ class Data(BaseModelWarnExtra):
     # dataTimeSeries matches dataOffset
     @model_validator(mode='after')
     def match_datatimeseries_dataoffset(self) -> "Data":
-        if self.dataOffset is not None:
+        if self.dataOffset is not MISSING:
             if self.dataOffset.shape[0] != self.dataTimeSeries.shape[1]:
                 raise PydanticCustomError(
                     "conflicting",
@@ -483,7 +481,7 @@ class Data(BaseModelWarnExtra):
 class Stim(BaseModelWarnExtra):
     name: str | bytes
     data: Float2D
-    dataLabels: Optional[String1D] = None
+    dataLabels: String1D | MISSING = MISSING
 
     # data has at least 3 columns
     @field_validator("data")
@@ -499,7 +497,7 @@ class Stim(BaseModelWarnExtra):
     # dataLabels matches data
     @model_validator(mode='after')
     def match_datalabels_data(self) -> "Stim":
-        if self.dataLabels is not None:
+        if self.dataLabels is not MISSING:
             if self.data.shape[1] != self.dataLabels.shape[0]:
                 raise PydanticCustomError(
                     "conflicting",
@@ -510,29 +508,29 @@ class Stim(BaseModelWarnExtra):
 
 class Probe(BaseModelWarnExtra):
     wavelengths: Float1D
-    wavelengthsEmission: Optional[Float1D] = None
-    sourcePos2D: Optional[Float2D] = None
-    sourcePos3D: Optional[Float2D] = None
-    detectorPos2D: Optional[Float2D] = None
-    detectorPos3D: Optional[Float2D] = None
-    frequencies: Optional[Float1D] = None
-    timeDelays: Optional[Float1D] = None
-    timeDelayWidths: Optional[Float1D] = None
-    momentOrders: Optional[Float1D] = None
-    correlationTimeDelays: Optional[Float1D] = None
-    correlationTimeDelayWidths: Optional[Float1D] = None
-    sourceLabels: Optional[String2D] = None  # FIXME
-    detectorLabels: Optional[String1D] = None
-    landmarkPos2D: Optional[Float2D] = None
-    landmarkPos3D: Optional[Float2D] = None
-    landmarkLabels: Optional[String1D] = None
-    coordinateSystem: Optional[str | bytes] = None
-    coordinateSystemDescription: Optional[str | bytes] = None
+    wavelengthsEmission: Float1D | MISSING = MISSING
+    sourcePos2D: Float2D | MISSING = MISSING
+    sourcePos3D: Float2D | MISSING = MISSING
+    detectorPos2D: Float2D | MISSING = MISSING
+    detectorPos3D: Float2D | MISSING = MISSING
+    frequencies: Float1D | MISSING = MISSING
+    timeDelays: Float1D | MISSING = MISSING
+    timeDelayWidths: Float1D | MISSING = MISSING
+    momentOrders: Float1D | MISSING = MISSING
+    correlationTimeDelays: Float1D | MISSING = MISSING
+    correlationTimeDelayWidths: Float1D | MISSING = MISSING
+    sourceLabels: String2D | MISSING = MISSING  # FIXME
+    detectorLabels: String1D | MISSING = MISSING
+    landmarkPos2D: Float2D | MISSING = MISSING
+    landmarkPos3D: Float2D | MISSING = MISSING
+    landmarkLabels: String1D | MISSING = MISSING
+    coordinateSystem: str | bytes | MISSING = MISSING
+    coordinateSystemDescription: str | bytes | MISSING = MISSING
 
     # sourcePos2D OR sourcePos3D
     @model_validator(mode='after')
     def require_sourcepos2d_or_sourcepos3d(self) -> "Probe":
-        if self.sourcePos2D is None and self.sourcePos3D is None:
+        if self.sourcePos2D is MISSING and self.sourcePos3D is MISSING:
             raise PydanticCustomError(
                 "missing",
                 "At least one of sourcePos2D or sourcePos3D is required"
@@ -542,7 +540,7 @@ class Probe(BaseModelWarnExtra):
     # detectorPos2D OR detectorPos3D
     @model_validator(mode='after')
     def require_detectorpos2d_or_detectorpos3d(self) -> "Probe":
-        if self.detectorPos2D is None and self.detectorPos3D is None:
+        if self.detectorPos2D is MISSING and self.detectorPos3D is MISSING:
             raise PydanticCustomError(
                 "missing",
                 "At least one of detectorPos2D or detectorPos3D is required"
@@ -553,7 +551,7 @@ class Probe(BaseModelWarnExtra):
     @model_validator(mode='after')
     def check_coordinatesystem(self, info: ValidationInfo) -> "Probe":
         report = info.context.get("report") if info.context else None
-        if report is not None and self.coordinateSystem is not None:
+        if report is not None and self.coordinateSystem is not MISSING:
             coordinate_system = (
                 self.coordinateSystem.decode()
                 if isinstance(self.coordinateSystem, bytes)
@@ -569,7 +567,7 @@ class Probe(BaseModelWarnExtra):
     @model_validator(mode='after')
     def check_coordinatesystemdescription(self, info: ValidationInfo) -> "Probe":
         report = info.context.get("report") if info.context else None
-        if report is not None and self.coordinateSystem is not None:
+        if report is not None and self.coordinateSystem is not MISSING:
             coordinate_system = (
                 self.coordinateSystem.decode()
                 if isinstance(self.coordinateSystem, bytes)
@@ -577,7 +575,7 @@ class Probe(BaseModelWarnExtra):
             )
             if (
                 coordinate_system not in RECOGNIZED_COORDINATE_SYSTEMS
-                and self.coordinateSystemDescription is None
+                and self.coordinateSystemDescription is MISSING
             ):
                 report.add_warning(
                     "Field coordinateSystemDescription is required if "
@@ -589,9 +587,9 @@ class Probe(BaseModelWarnExtra):
 class Aux(BaseModelWarnExtra):
     name: str | bytes
     dataTimeSeries: Float2D
-    dataUnit: Optional[str | bytes] = None
+    dataUnit: str | bytes | MISSING = MISSING
     time: Float1D
-    timeOffset: Optional[Float1D] = None
+    timeOffset: Float1D | MISSING = MISSING
 
 
 # LEVEL -3 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -599,14 +597,14 @@ class MeasurementList(BaseModelWarnExtra):
     sourceIndex: NonNegativeInt
     detectorIndex: NonNegativeInt
     wavelengthIndex: NonNegativeInt
-    wavelengthActual: Optional[float | np.floating] = None
-    wavelengthEmissionActual: Optional[float | np.floating] = None
+    wavelengthActual: float | np.floating | MISSING = MISSING
+    wavelengthEmissionActual: float | np.floating | MISSING = MISSING
     dataType: NonNegativeInt
-    dataUnit: Optional[str | bytes] = None
-    dataTypeLabel: Optional[str | bytes] = None
+    dataUnit: str | bytes | MISSING = MISSING
+    dataTypeLabel: str | bytes | MISSING = MISSING
     dataTypeIndex: NonNegativeInt
-    sourcePower: Optional[float | np.floating] = None
-    detectorGain: Optional[float | np.floating] = None
+    sourcePower: float | np.floating | MISSING = MISSING
+    detectorGain: float | np.floating | MISSING = MISSING
 
     # Warn if null index
     @field_validator("sourceIndex", "detectorIndex", "wavelengthIndex", "dataTypeIndex")
@@ -628,7 +626,7 @@ class MeasurementList(BaseModelWarnExtra):
         cls, v: str | bytes, info: ValidationInfo
     ) -> str | bytes:
         report = info.context.get("report") if info.context else None
-        if report is not None and v is not None:
+        if report is not None:
             data_type_label = v.decode() if isinstance(v, bytes) else v
             if data_type_label not in RECOGNIZED_DATA_TYPE_LABELS:
                 report.add_warning(
@@ -652,7 +650,7 @@ class MeasurementList(BaseModelWarnExtra):
     # dataTypeLabel IF dataType 99999
     @model_validator(mode='after')
     def require_datatypelabel(self) -> "MeasurementList":
-        if self.dataType == 99999 and self.dataTypeLabel is None:
+        if self.dataType == 99999 and self.dataTypeLabel is MISSING:
             raise PydanticCustomError(
                 "missing",
                 "Field dataTypeLabel is required when dataType is 99999"
@@ -664,14 +662,14 @@ class MeasurementLists(BaseModelWarnExtra):
     sourceIndex: NonNegativeInt1D
     detectorIndex: NonNegativeInt1D
     wavelengthIndex: NonNegativeInt1D
-    wavelengthActual: Optional[Float1D] = None
-    wavelengthEmissionActual: Optional[Float1D] = None
+    wavelengthActual: Float1D | MISSING = MISSING
+    wavelengthEmissionActual: Float1D | MISSING = MISSING
     dataType: NonNegativeInt1D
-    dataUnit: Optional[String1D] = None
-    dataTypeLabel: Optional[String1D] = None
+    dataUnit: String1D | MISSING = MISSING
+    dataTypeLabel: String1D | MISSING = MISSING
     dataTypeIndex: NonNegativeInt1D
-    sourcePower: Optional[Float1D] = None
-    detectorGain: Optional[Float1D] = None
+    sourcePower: Float1D | MISSING = MISSING
+    detectorGain: Float1D | MISSING = MISSING
 
     # Warn if null index
     @field_validator("sourceIndex", "detectorIndex", "wavelengthIndex", "dataTypeIndex")
@@ -693,7 +691,7 @@ class MeasurementLists(BaseModelWarnExtra):
         cls, v: String1D, info: ValidationInfo
     ) -> String1D:
         report = info.context.get("report") if info.context else None
-        if report is not None and v is not None:
+        if report is not None:
             v_str = np.array([s.decode() if isinstance(s, bytes) else s for s in v])
             if np.any(~np.isin(v_str, RECOGNIZED_DATA_TYPE_LABELS)):
                 report.add_warning(
@@ -717,7 +715,7 @@ class MeasurementLists(BaseModelWarnExtra):
     # dataTypeLabel IF dataType 99999
     @model_validator(mode='after')
     def require_datatypelabel(self) -> "MeasurementLists":
-        if np.any(self.dataType == 99999) and self.dataTypeLabel is None:
+        if np.any(self.dataType == 99999) and self.dataTypeLabel is MISSING:
             raise PydanticCustomError(
                 "missing",
                 "Field dataTypeLabel is required when dataType is 99999"
