@@ -1,8 +1,8 @@
 # TODO — PR #181 (snirfblueprint) vs PR description vs reviews
 
-## Table 1 — Errors: CAPSLOCK lines from the PR description not fully addressed by blueprint
+## Table 1 — Errors: CAPSLOCK lines from the PR description not fully addressed by snirfblueprint
 
-| Error code | State in blueprint | What's left |
+| Error code | State in snirfblueprint | What's left |
 |---|---|---|
 | INVALID_DATASET_SHAPE (`aux.timeOffset`) | `aux.timeOffset` is modeled as `Float1D` while the spec says scalar → conforming scalar rejected, non-conforming array accepted | ⏸ parked — *"Issue #191"* (Copilot [r4625830948](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830948)) |
 
@@ -17,4 +17,13 @@
 
 | Issue | Description | Same as pysnirf2? | Why not addressed |
 |---|---|---|---|
-| Modality-specific probe parameters not required | The spec makes `frequencies` (FD, dataType 101–200), `timeDelays`/`timeDelayWidths` (gated TD, 201–300), `momentOrders` (moments, 301–400), and `correlationTimeDelays`/`correlationTimeDelayWidths` (DCS, 401–500) required when the corresponding data types are used, indexed by `dataTypeIndex`. The blueprint models all five as plain optionals and never cross-checks them against the measurement lists, so e.g. an FD file without `frequencies` validates as OK. Copilot [r4625830565](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830565) | Yes — pysnirf2's `Probe._validate` only reports absence as Info-level `OPTIONAL_DATASET_MISSING` and never cross-references `dataType`/`dataTypeIndex` | Kept at parity with pysnirf2 rather than going stricter than it; implementing it would be a new strictness with no pysnirf2 baseline to match |
+| Modality-specific probe parameters not required | The spec makes `frequencies` (FD, dataType 101–200), `timeDelays`/`timeDelayWidths` (gated TD, 201–300), `momentOrders` (moments, 301–400), and `correlationTimeDelays`/`correlationTimeDelayWidths` (DCS, 401–500) required when the corresponding data types are used, indexed by `dataTypeIndex`. snirfblueprint models all five as plain optionals and never cross-checks them against the measurement lists, so e.g. an FD file without `frequencies` validates as OK. Copilot [r4625830565](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830565) | Yes — pysnirf2's `Probe._validate` only reports absence as Info-level `OPTIONAL_DATASET_MISSING` and never cross-references `dataType`/`dataTypeIndex` | Kept at parity with pysnirf2 rather than going stricter than it; implementing it would be a new strictness with no pysnirf2 baseline to match |
+
+## Summary
+
+| Item | Details | Status |
+|---|---|---|
+| `aux.timeOffset` scalar vs. array | snirfblueprint and pysnirf2 both require a 1-D array (`Float1D` / `ndims=[1]`) and reject a scalar; the spec's summary table says `[<f>,...]` but the detailed definition says `numeric` (scalar). Both test fixtures store shape `(1,)`. | ⏸ Parked on #191 |
+| `sourceLabels` 1D or 2D | Edouard suggested `String1D \| String2D`; currently snirfblueprint requires 2D. | ⏸ Parked on #182 (PR #193) |
+| Paired optode positions | Edouard suggested enforcing `(sourcePos2D **and** detectorPos2D) **OR** (sourcePos3D **and** detectorPos3D)`. Currently each pair is checked independently, so e.g. `sourcePos2D` + `detectorPos3D` passes. | ⏸ Parked on #168 |
+| Modality-specific probe parameters | `frequencies`, `timeDelays`/`timeDelayWidths`, `momentOrders`, `correlationTimeDelays`/`correlationTimeDelayWidths` are modeled as plain optionals, never cross-checked against `dataType`/`dataTypeIndex`. Kept at parity with pysnirf2, which also only reports their absence as Info-level `OPTIONAL_DATASET_MISSING`. | Won't fix here |
