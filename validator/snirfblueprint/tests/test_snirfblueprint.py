@@ -1,3 +1,4 @@
+import h5py
 import numpy as np
 import warnings
 
@@ -151,6 +152,39 @@ def test_valid_aux_time_length_two(tmp_path, capsys):
     out = capsys.readouterr().out
     assert result is not None and "Valid SNIRFModel" in out
     assert "error" not in out.lower()
+
+
+def test_fixed_length_scalar_warns(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    path = f"{tmp_path}/test.snirf"
+    result.save(path)
+    with h5py.File(path, "r+") as f:
+        f.create_dataset(
+            "nirs1/probe/coordinateSystem",
+            data=np.bytes_("fsaverage")
+        )
+    result = read_snirf(path, verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "warning" in out.lower()
+    assert "fixed-length strings" in out
+
+
+def test_fixed_length_array_warns(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    path = f"{tmp_path}/test.snirf"
+    result.save(path)
+    with h5py.File(path, "r+") as f:
+        del f["nirs1/probe/detectorLabels"]
+        f.create_dataset(
+            "nirs1/probe/detectorLabels",
+            data=np.array([b"D1", b"D2", b"D3", b"D4"], dtype="|S2")
+        )
+    result = read_snirf(path, verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "warning" in out.lower()
+    assert "fixed-length strings" in out
 
 
 def test_mismatched_wavelengthindex_wavelengthlabels(tmp_path, capsys):

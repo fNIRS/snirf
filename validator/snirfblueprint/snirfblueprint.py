@@ -169,7 +169,7 @@ String2D = Annotated[np.ndarray, AfterValidator(check_string_2d)]
 # ======================================================================================
 # HDF5 HELPERS
 # ======================================================================================
-def load_snirf_group(group, group_name):
+def load_snirf_group(group, group_name, report=None):
     """
     Recursively loads a SNIRF HDF5 group into a Pydantic dictionary.
     """
@@ -177,9 +177,19 @@ def load_snirf_group(group, group_name):
 
     for name, item in group.items():
         if isinstance(item, h5py.Dataset):
-            result[name] = item[()]
+            string_dtype = h5py.check_string_dtype(item.dtype)
+            if string_dtype is not None and string_dtype.length is not None:
+                if report is not None:
+                    report.add_warning(
+                        f"Dataset {name} uses fixed-length strings; "
+                        "variable-length strings are recommended"
+                    )
+            value = item[()]
+            if isinstance(value, np.ndarray) and value.dtype.kind == "S":
+                value = value.astype(object)  # normalize to variable-length
+            result[name] = value
         elif isinstance(item, h5py.Group):
-            result[name] = load_snirf_group(item, name)
+            result[name] = load_snirf_group(item, name, report=report)
 
     # Sort by keys
     result = dict(sorted(result.items()))
@@ -221,8 +231,12 @@ def create_snirf_group(group, data):
         if isinstance(value, dict):
             subgroup = group.create_group(key)
             create_snirf_group(subgroup, value)
-        elif isinstance(value, str):
-            group.create_dataset(key, data=value.encode('utf-8'))
+        elif isinstance(value, (str, bytes, np.bytes_)):
+            if isinstance(value, str):
+                value = value.encode('utf-8')
+            group.create_dataset(
+                key, data=value, dtype=h5py.string_dtype(encoding='utf-8')
+            )
         else:
             group.create_dataset(key, data=value)
 
@@ -763,7 +777,9 @@ def read_snirf(file_path, verbose=False):
         report = ValidationInfoReport() if verbose else None
         try:
             with h5py.File(file_path, "r") as f:
-                data = load_snirf_group(f, os.path.basename(file_path))
+                data = load_snirf_group(
+                    f, os.path.basename(file_path), report=report
+                )
             snirf = SNIRFModel.model_validate(data, context={"report": report})
         except (OSError, ValidationError) as e:
             print(f"{RED}{e}{RESET}")

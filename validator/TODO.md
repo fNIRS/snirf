@@ -13,7 +13,6 @@
 |---|---|---|
 | UNRECOGNIZED_DATA_TYPE_LABEL | Implemented as warning, but pysnirf2's baseline for this code is **FATAL** (severity 3), not warning as the description's section heading implies | Report the intentional FATAL → warning reclassification in the description (or fix the baseline if not intentional) |
 | UNRECOGNIZED_DATA_TYPE | Same — FATAL in pysnirf2, warning in blueprint | Same as above |
-| FIXED_LENGTH_STRING | **Not implemented**, despite `[x]` "implemented similarly to pysnirf2": fixed-length string arrays → hard error (dtype ≠ object), fixed-length scalars → pass silently with no warning | ✗ open — Copilot [r4625830685](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830685): implement warning + normalization, or rewrite the line |
 | INT_64 | Not implemented — the description explicitly marks this `[ ]` "not implemented as it is just recommended" (description and code agree) | ⏸ intentionally skipped (declared in the description). Spec only recommends 32-bit integer types; revisit if you want to add the warning |
 
 ## Edouard's review comments
