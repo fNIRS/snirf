@@ -307,6 +307,26 @@ def test_mismatched_datatimeseries_measurementlists(tmp_path, capsys):
     assert "Field dataTimeSeries and measurementLists should match" in out
 
 
+def test_empty_measurementlists(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_MLS_PATH)
+    for name in type(result.nirs[0].data[0].measurementLists).model_fields:
+        value = getattr(result.nirs[0].data[0].measurementLists, name)
+        if isinstance(value, np.ndarray):
+            setattr(
+                result.nirs[0].data[0].measurementLists,
+                name,
+                value[:0],
+            )
+    result.nirs[0].data[0].dataTimeSeries = (
+        result.nirs[0].data[0].dataTimeSeries[:, :0]
+    )
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Input should be a valid non-empty 1D array of integers" in out
+
+
 def test_mismatched_datatimeseries_dataoffset(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
     shape_datatimeseries = result.nirs[0].data[0].dataTimeSeries.shape
@@ -636,7 +656,7 @@ def test_invalid_mls_index(tmp_path, capsys):
     out = capsys.readouterr().out
     assert result is None and "Valid SNIRFModel" not in out
     assert (
-        "Input should be a valid 1D array of integers greater than or equal to 0"
+        "should be a valid non-empty 1D array of integers greater than or equal to 0"
         in out
     )
 

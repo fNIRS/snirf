@@ -33,7 +33,12 @@ RECOGNIZED_COORDINATE_SYSTEMS = [
     'fsLR',
     'MNIColin27',
     'MNI152Lin',
-    'MNI152NLin2009[a-c][Sym|Asym]',
+    'MNI152NLin2009aSym',
+    'MNI152NLin2009aAsym',
+    'MNI152NLin2009bSym',
+    'MNI152NLin2009bAsym',
+    'MNI152NLin2009cSym',
+    'MNI152NLin2009cAsym',
     'MNI152NLin6Sym',
     'MNI152NLin6ASym',
     'MNI305',
@@ -98,12 +103,14 @@ def check_nnint(v: np.integer) -> np.integer:
 def check_nnint_1d(v: np.ndarray) -> np.ndarray:
     if not (
         v.ndim == 1
+        and v.size > 0
         and np.issubdtype(v.dtype, np.integer)
         and np.all(v >= 0)
     ):
         raise PydanticCustomError(
             "nnint_1d_ndarray",
-            "Input should be a valid 1D array of integers greater than or equal to 0"
+            "Input should be a valid non-empty 1D array of integers "
+            "greater than or equal to 0"
         )
     return v
 
@@ -312,7 +319,6 @@ class SNIRFModel(BaseModelWarnExtra):
         """
         data = self.model_dump(exclude_unset=True)
         with h5py.File(file_path, 'w') as f:
-            f.attrs['formatVersion'] = data['formatVersion']
             create_snirf_group(f, data)
 
 
