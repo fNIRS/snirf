@@ -20,7 +20,7 @@
 
 | Copilot comment | Status | Touches |
 |---|---|---|
-| [Unconditional `.decode()` → `AttributeError` on Python `str`](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830923) | ✗ open | UNRECOGNIZED_COORDINATE_SYSTEM / NO_COORDINATE_SYSTEM_DESCRIPTION / UNRECOGNIZED_DATA_TYPE_LABEL (all work on loaded files — bytes only; crashes on Python-constructed models) |
+| [Unconditional `.decode()` → `AttributeError` on Python `str`](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830923) | ✗ open | UNRECOGNIZED_COORDINATE_SYSTEM / NO_COORDINATE_SYSTEM_DESCRIPTION / UNRECOGNIZED_DATA_TYPE_LABEL (all work on loaded files — bytes only; crashes on Python-constructed models). Includes explicit `None` in label validators (same comment) |
 | [Modality-specific probe parameters required (e.g. `frequencies` for FD)](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830565) | ⏸ parked — *"same as pysnirf2"* | spec requires it; pysnirf2 also skips it |
 | [Aux time-vector length not checked](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830984) | ⏸ parked — *"same as pysnirf2"* | spec requires it; pysnirf2 also skips it (data-block `INVALID_TIME` is properly implemented) |
 

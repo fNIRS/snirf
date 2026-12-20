@@ -554,7 +554,12 @@ class Probe(BaseModelWarnExtra):
     def check_coordinatesystem(self, info: ValidationInfo) -> "Probe":
         report = info.context.get("report") if info.context else None
         if report is not None and self.coordinateSystem is not None:
-            if self.coordinateSystem.decode() not in RECOGNIZED_COORDINATE_SYSTEMS:
+            coordinate_system = (
+                self.coordinateSystem.decode()
+                if isinstance(self.coordinateSystem, bytes)
+                else self.coordinateSystem
+            )
+            if coordinate_system not in RECOGNIZED_COORDINATE_SYSTEMS:
                 report.add_warning(
                     "Value of coordinateSystem is not recognized (see Appendix)"
                 )
@@ -565,8 +570,13 @@ class Probe(BaseModelWarnExtra):
     def check_coordinatesystemdescription(self, info: ValidationInfo) -> "Probe":
         report = info.context.get("report") if info.context else None
         if report is not None and self.coordinateSystem is not None:
+            coordinate_system = (
+                self.coordinateSystem.decode()
+                if isinstance(self.coordinateSystem, bytes)
+                else self.coordinateSystem
+            )
             if (
-                self.coordinateSystem.decode() not in RECOGNIZED_COORDINATE_SYSTEMS
+                coordinate_system not in RECOGNIZED_COORDINATE_SYSTEMS
                 and self.coordinateSystemDescription is None
             ):
                 report.add_warning(
@@ -618,10 +628,12 @@ class MeasurementList(BaseModelWarnExtra):
         cls, v: str | bytes, info: ValidationInfo
     ) -> str | bytes:
         report = info.context.get("report") if info.context else None
-        if report is not None and v.decode() not in RECOGNIZED_DATA_TYPE_LABELS:
-            report.add_warning(
-                f"Value of {info.field_name} is not recognized (see Appendix)"
-            )
+        if report is not None and v is not None:
+            data_type_label = v.decode() if isinstance(v, bytes) else v
+            if data_type_label not in RECOGNIZED_DATA_TYPE_LABELS:
+                report.add_warning(
+                    f"Value of {info.field_name} is not recognized (see Appendix)"
+                )
         return v
 
     # Warn if unrecognized dataType
@@ -681,8 +693,8 @@ class MeasurementLists(BaseModelWarnExtra):
         cls, v: String1D, info: ValidationInfo
     ) -> String1D:
         report = info.context.get("report") if info.context else None
-        if report is not None:
-            v_str = np.array([s.decode() for s in v])
+        if report is not None and v is not None:
+            v_str = np.array([s.decode() if isinstance(s, bytes) else s for s in v])
             if np.any(~np.isin(v_str, RECOGNIZED_DATA_TYPE_LABELS)):
                 report.add_warning(
                     f"Value of {info.field_name} is not recognized (see Appendix)"
