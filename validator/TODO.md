@@ -20,7 +20,6 @@
 
 | Copilot comment | Status | Touches |
 |---|---|---|
-| [Non-dict group input → uncaught `TypeError` instead of validation error](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830799) | ✗ open | INVALID_DATASET_TYPE (check exists; this is a crash on malformed files) |
 | [Optional `sourceLabels`/`detectorLabels` not guarded → `AttributeError`](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830835) | ✗ open | INVALID_SOURCE_INDEX / INVALID_DETECTOR_INDEX (checks exist; crash on valid files without labels) |
 | [Unconditional `.decode()` → `AttributeError` on Python `str`](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830923) | ✗ open | UNRECOGNIZED_COORDINATE_SYSTEM / NO_COORDINATE_SYSTEM_DESCRIPTION / UNRECOGNIZED_DATA_TYPE_LABEL (all work on loaded files — bytes only; crashes on Python-constructed models) |
 | [Modality-specific probe parameters required (e.g. `frequencies` for FD)](https://github.com/fNIRS/snirf/pull/181#discussion_r4625830565) | ⏸ parked — *"same as pysnirf2"* | spec requires it; pysnirf2 also skips it |

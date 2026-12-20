@@ -260,6 +260,8 @@ class BaseModelWarnExtra(BaseModelAllowExtra):
     @model_validator(mode="before")
     @classmethod
     def warn_extra_fields(cls, data: Any, info: ValidationInfo) -> Any:
+        if not isinstance(data, dict):
+            return data
         report = info.context.get("report") if info.context else None
         extra_fields = set(data) - set(cls.model_fields)
         if report is not None and extra_fields:

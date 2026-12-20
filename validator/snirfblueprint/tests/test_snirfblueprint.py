@@ -279,6 +279,18 @@ def test_mismatched_datalabels_data(tmp_path, capsys):
     assert "Field dataLabels and data should match" in out
 
 
+def test_invalid_group_type(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", category=UserWarning)
+        result.nirs[0].probe = np.int64(5)
+        result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Input should be a valid dictionary or instance of Probe" in out
+
+
 def test_missing_source_positions(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
     del result.nirs[0].probe.sourcePos2D
