@@ -113,8 +113,8 @@ file in each package for instructions on how to use.
 |----------------|-----------------------------------------------------------|
 | BIDS sample data | https://github.com/rob-luke/BIDS-NIRS-Tapping/archive/master.zip |
 | Artinis sample data | https://github.com/Artinis-Medical-Systems-B-V/snirf_data_example |
-| EasyH5 Toolbox | https://github.com/fangq/easyh5/archive/v0.8.tar.gz       |
-| JSNIRF Toolbox | https://github.com/fangq/jsnirfy/archive/v0.4.tar.gz      |
+| EasyH5 Toolbox | https://github.com/NeuroJSON/easyh5                       |
+| JSNIRF Toolbox | https://github.com/NeuroJSON/jsnirfy                      |
 
 [This page](https://github.com/BUNPC/Homer3/wiki/Standalone-SNIRF-loading-and-saving)
 provides examples of how to work with SNIRF files using the
