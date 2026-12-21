@@ -52,25 +52,29 @@ The governance of the project is described in the [government.md](GOVERNMENT.md)
 
 The current steering committee is:
 
-| Name             |          Institution             |
-|------------------|----------------------------------|
-| Jörn Horschig    | Artinis Medical Systems B.V.     |
-| Eike Middell     | IBS Lab, TU Berlin, BIFOLD       |
-| Johann Benerradi | University of Cambridge          |
+| Name                                             | Institution               |
+|--------------------------------------------------|---------------------------|
+| [Jörn Horschig](https://github.com/Horschig)     | Artinis Medical Systems B.V. |
+| [Eike Middell](https://github.com/emiddell)      | IBS Lab, TU Berlin, BIFOLD |
+| [Johann Benerradi](https://github.com/HanBnrd)   | University of Cambridge    |
 
 Previous members of the steering committee:
 
 | Name           |          Institution             |
 |----------------|----------------------------------|
-| David Boas     | Boston University                |
-| Robert Luke    | AE Studio                        |
-| Samuel Powell  | Gowerlabs                        |
+| [David Boas](https://github.com/dboas)           | Boston University         |
+| [Robert Luke](https://github.com/rob-luke)       | AE Studio                 |
+| [Samuel Powell](https://github.com/samuelpowell) | Gowerlabs                 |
 
 The current maintainers are:
 
-| Name             |          Institution             |
-|------------------|----------------------------------|
-| Sreekanth Kura   | Boston University                |
+| Name                                                 | Institution          |
+|------------------------------------------------------|----------------------|
+| [Sreekanth Kura](https://github.com/sreekanthkura7)  | Boston University    |
+| [Damian Sofrevski](https://github.com/DamianNeurode) | Neurode              |
+| [Edouard Delaire](https://github.com/Edouard2laire)  | Concordia University |
+| [Giulia Rocco](https://github.com/giuliarocco)       | University of Chieti-Pescara |
+| [Stanislaw Wojtkiewicz](https://github.com/swojtkiewicz) | Nalecz Institute of Biocybernetics and Biomedical Engineering Polish Academy of Sciences |
 
 We are in the process of developing the maintainers team,
 please contact us if you would like to contribute.
