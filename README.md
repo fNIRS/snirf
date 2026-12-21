@@ -73,6 +73,8 @@ The current maintainers are:
 | [Sreekanth Kura](https://github.com/sreekanthkura7)  | Boston University    |
 | [Damian Sofrevski](https://github.com/DamianNeurode) | Neurode              |
 | [Edouard Delaire](https://github.com/Edouard2laire)  | Concordia University |
+| [Giulia Rocco](https://github.com/giuliarocco)       | University of Chieti-Pescara |
+| [Stanislaw Wojtkiewicz](https://github.com/swojtkiewicz) | Nalecz Institute of Biocybernetics and Biomedical Engineering Polish Academy of Sciences |
 
 We are in the process of developing the maintainers team,
 please contact us if you would like to contribute.
