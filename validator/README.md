@@ -20,7 +20,12 @@ pip install .
 
 ## Usage
 
-In a terminal:
+To show how to use in a terminal:
+```bash
+snirfblueprint --help
+```
+
+To validate a file from the terminal:
 ```bash
 snirfblueprint <my_snirf_file_to_validate.snirf>
 ```
@@ -31,7 +36,7 @@ from snirfblueprint import read_snirf
 
 # Read SNIRF file
 filename = "path/to/original/valid_ml.snirf"
-snirf = read_snirf(filename, verbose=True)
+snirf = read_snirf(filename, verbose=True)  # verbose True logs validation info
 
 # It is possible to edit the SNIRF object
 snirf.nirs[0].metaDataTags.SubjectID = 'P1'

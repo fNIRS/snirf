@@ -47,6 +47,7 @@ RECOGNIZED_COORDINATE_SYSTEMS = [
     'OASIS30Atropos',
     'Talairach',
     'UNCInfant',
+    'CapTrak',
 ]
 RECOGNIZED_DATA_TYPES = [
     1,
@@ -199,7 +200,7 @@ def load_snirf_group(group, group_name, report=None):
                         f"Dataset {name} uses fixed-length strings; "
                         "variable-length strings are recommended"
                     )
-            if item.dtype.kind in "iu" and item.dtype != np.dtype(np.int32):
+            if item.dtype.kind in "iu" and item.dtype.itemsize != 4:
                 if report is not None:
                     report.add_warning(
                         f"Dataset {name} uses {item.dtype} integers; "
@@ -684,6 +685,28 @@ class Probe(BaseModelWarnExtra):
             raise PydanticCustomError(
                 "shape",
                 "Field detectorPos3D should have 3 columns"
+            )
+        return v
+
+    # landmarkPos2D has at least 2 columns
+    @field_validator("landmarkPos2D")
+    @classmethod
+    def check_shape_landmarkpos2d(cls, v: Float2D) -> Float2D:
+        if v.shape[1] < 2:
+            raise PydanticCustomError(
+                "shape",
+                "Field landmarkPos2D should have at least 2 columns"
+            )
+        return v
+
+    # landmarkPos3D has at least 3 columns
+    @field_validator("landmarkPos3D")
+    @classmethod
+    def check_shape_landmarkpos3d(cls, v: Float2D) -> Float2D:
+        if v.shape[1] < 3:
+            raise PydanticCustomError(
+                "shape",
+                "Field landmarkPos3D should have at least 3 columns"
             )
         return v
 

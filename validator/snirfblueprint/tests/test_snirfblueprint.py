@@ -566,6 +566,48 @@ def test_invalid_detectorpos3d_width(tmp_path, capsys):
     assert "Field detectorPos3D should have 3 columns" in out
 
 
+def test_invalid_landmarkpos2d_width(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.landmarkPos2D = np.zeros((1, 1))
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field landmarkPos2D should have at least 2 columns" in out
+
+
+def test_valid_landmarkpos2d_width(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.landmarkPos2D = np.zeros((1, 3))
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "error" not in out.lower()
+    assert "warning" not in out.lower()
+
+
+def test_invalid_landmarkpos3d_width(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.landmarkPos3D = np.zeros((1, 2))
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field landmarkPos3D should have at least 3 columns" in out
+
+
+def test_valid_landmarkpos3d_width(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].probe.landmarkPos3D = np.zeros((1, 3))
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "error" not in out.lower()
+    assert "warning" not in out.lower()
+
+
 def test_mismatched_aux_time(tmp_path, capsys):
     result = read_snirf(VALID_SNIRF_ML_PATH)
     result.nirs[0].aux[0].time = result.nirs[0].aux[0].time[:-1]
@@ -694,6 +736,23 @@ def test_warn_non_int32_array(tmp_path, capsys):
     assert result is not None and "Valid SNIRFModel" in out
     assert "warning" in out.lower()
     assert "32-bit integers are recommended" in out
+
+
+def test_valid_uint32(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    path = f"{tmp_path}/test.snirf"
+    result.save(path)
+    with h5py.File(path, "r+") as f:
+        del f["nirs1/data1/measurementList1/dataType"]
+        f.create_dataset(
+            "nirs1/data1/measurementList1/dataType",
+            data=np.uint32(result.nirs[0].data[0].measurementList[0].dataType)
+        )
+    result = read_snirf(path, verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "error" not in out.lower()
+    assert "warning" not in out.lower()
 
 
 def test_warn_zero_mls_index(tmp_path, capsys):
