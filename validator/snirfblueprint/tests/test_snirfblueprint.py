@@ -26,7 +26,7 @@ def test_valid_measurementlists(capsys):
     assert "error" not in out.lower()
     assert "warning" not in out.lower()
 
-def test_model_validate_without_context():
+def test_valid_no_context():
     result = read_snirf(VALID_SNIRF_ML_PATH)
     rebuilt = SNIRFModel.model_validate(result.model_dump())
     assert rebuilt is not None
@@ -91,6 +91,7 @@ def test_valid_missing_optional_labels(tmp_path, capsys):
     out = capsys.readouterr().out
     assert result is not None and "Valid SNIRFModel" in out
     assert "error" not in out.lower()
+    assert "warning" not in out.lower()
 
 
 def test_mismatched_sourceindex_sourcelabels(tmp_path, capsys):
@@ -191,6 +192,54 @@ def test_missing_frequencies_mls(tmp_path, capsys):
     out = capsys.readouterr().out
     assert result is None and "Valid SNIRFModel" not in out
     assert "Field frequencies is required for dataType 101-200" in out
+
+
+def test_missing_wavelengthsemission_fluorescence(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].data[0].measurementList[0].dataType = 51
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field wavelengthsEmission is required for fluorescence dataType" in out
+
+
+def test_missing_wavelengthsemission_fluorescence_mls(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_MLS_PATH)
+    result.nirs[0].data[0].measurementLists.dataType = np.array(
+        [51] * result.nirs[0].data[0].measurementLists.dataType.shape[0]
+    )
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Field wavelengthsEmission is required for fluorescence dataType" in out
+
+
+def test_valid_wavelengthsemission_fluorescence(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].data[0].measurementList[0].dataType = 51
+    result.nirs[0].probe.wavelengthsEmission = np.array([690.0, 830.0])
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "error" not in out.lower()
+    assert "warning" not in out.lower()
+
+
+def test_valid_wavelengthsemission_fluorescence_mls(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_MLS_PATH)
+    result.nirs[0].data[0].measurementLists.dataType = np.array(
+        [51] * result.nirs[0].data[0].measurementLists.dataType.shape[0]
+    )
+    result.nirs[0].probe.wavelengthsEmission = np.array([690.0, 830.0])
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is not None and "Valid SNIRFModel" in out
+    assert "error" not in out.lower()
+    assert "warning" not in out.lower()
 
 
 def test_missing_timedelaywidths(tmp_path, capsys):
@@ -558,6 +607,16 @@ def test_invalid_ml_index(tmp_path, capsys):
     out = capsys.readouterr().out
     assert result is None and "Valid SNIRFModel" not in out
     assert "Input should be a valid integer greater than or equal to 0" in out
+
+
+def test_invalid_ml_wavelengthactual_int(tmp_path, capsys):
+    result = read_snirf(VALID_SNIRF_ML_PATH)
+    result.nirs[0].data[0].measurementList[0].wavelengthActual = 690
+    result.save(f"{tmp_path}test.snirf")
+    result = read_snirf(f"{tmp_path}test.snirf", verbose=True)
+    out = capsys.readouterr().out
+    assert result is None and "Valid SNIRFModel" not in out
+    assert "Input should be a valid float" in out
 
 
 def test_valid_ml_datatypelabel(tmp_path, capsys):

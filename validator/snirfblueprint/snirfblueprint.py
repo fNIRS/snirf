@@ -5,8 +5,8 @@ import numpy as np
 import os
 import re
 
-from pydantic import (BaseModel, ConfigDict, AfterValidator, MISSING,
-                      ValidationError, ValidationInfo, model_validator,
+from pydantic import (BaseModel, ConfigDict, AfterValidator, BeforeValidator,
+                      MISSING, ValidationError, ValidationInfo, model_validator,
                       field_validator)
 from pydantic_core import PydanticCustomError
 from typing import Annotated, Any
@@ -63,6 +63,7 @@ RECOGNIZED_DATA_TYPES = [
     410,
     99999,
 ]
+FLUORESCENCE_DATA_TYPES = [51, 151, 152, 251, 351]
 RECOGNIZED_DATA_TYPE_LABELS = [
     'dOD',
     'dMean',
@@ -165,6 +166,13 @@ def check_string_2d(v: np.ndarray) -> np.ndarray:
     return v
 
 
+def reject_non_float(v: Any) -> Any:
+    if isinstance(v, (bool, int, np.integer)):
+        raise PydanticCustomError("float_type", "Input should be a valid float")
+    return v
+
+
+StrictFloat = Annotated[float | np.floating, BeforeValidator(reject_non_float)]
 NonNegativeInt = Annotated[int | np.integer, AfterValidator(check_nnint)]
 NonNegativeInt1D = Annotated[np.ndarray, AfterValidator(check_nnint_1d)]
 Float1D = Annotated[np.ndarray, AfterValidator(check_float_1d)]
@@ -460,6 +468,25 @@ class Nirs(BaseModelWarnExtra):
                         )
         return self
 
+    # wavelengthsEmission required for fluorescence data types
+    @model_validator(mode='after')
+    def require_wavelengthsemission_for_fluorescence(self) -> "Nirs":
+        if self.probe.wavelengthsEmission is not MISSING:
+            return self
+        for dat in self.data:
+            if dat.measurementLists is not MISSING:
+                data_types = dat.measurementLists.dataType
+            elif dat.measurementList is not MISSING:
+                data_types = [ml.dataType for ml in dat.measurementList]
+            else:
+                continue
+            if np.any(np.isin(data_types, FLUORESCENCE_DATA_TYPES)):
+                raise PydanticCustomError(
+                    "missing",
+                    "Field wavelengthsEmission is required for fluorescence dataType"
+                )
+        return self
+
 
 # LEVEL -2 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class MetaDataTags(BaseModelAllowExtra):
@@ -721,14 +748,14 @@ class MeasurementList(BaseModelWarnExtra):
     sourceIndex: NonNegativeInt
     detectorIndex: NonNegativeInt
     wavelengthIndex: NonNegativeInt
-    wavelengthActual: float | np.floating | MISSING = MISSING
-    wavelengthEmissionActual: float | np.floating | MISSING = MISSING
+    wavelengthActual: StrictFloat | MISSING = MISSING
+    wavelengthEmissionActual: StrictFloat | MISSING = MISSING
     dataType: NonNegativeInt
     dataUnit: str | bytes | MISSING = MISSING
     dataTypeLabel: str | bytes | MISSING = MISSING
     dataTypeIndex: NonNegativeInt
-    sourcePower: float | np.floating | MISSING = MISSING
-    detectorGain: float | np.floating | MISSING = MISSING
+    sourcePower: StrictFloat | MISSING = MISSING
+    detectorGain: StrictFloat | MISSING = MISSING
 
     # Warn if null index
     @field_validator("sourceIndex", "detectorIndex", "wavelengthIndex", "dataTypeIndex")
